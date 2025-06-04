@@ -1,0 +1,80 @@
+const { USER } = require('../models'); // Automatically loads models/index.js
+const controllers = {};
+
+// Optional sync — remove in production
+// const sequelize = require('../DB/db');
+// sequelize.sync();
+
+controllers.getAllUsers = async (req, res) => {
+  try {
+    const users = await USER.findAll();
+    res.status(200).json(users);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+controllers.getUserById = async (req, res) => {
+  const user_id = req.params.id;
+  try {
+    const user = await USER.findByPk(user_id);
+    if (user) {
+      res.status(200).json(user);
+    } else {
+      res.status(404).json({ message: 'User not found' });
+    }
+  } catch (error) {
+    console.error('Error fetching user:', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+controllers.createUser = async (req, res) => {
+  const { email, password_hash, nome_user } = req.body;
+  try {
+    const newUser = await USER.create({ email, password_hash, nome_user });
+    res.status(201).json(newUser);
+  } catch (error) {
+    console.error('Error creating user:', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+controllers.updateUser = async (req, res) => {
+  const userId = req.params.id;
+  const { email, password_hash, nome_user } = req.body;
+  try {
+    const user = await USER.findByPk(userId);
+    if (user) {
+      user.email = email;
+      user.password_hash = password_hash;
+      user.nome_user = nome_user;
+      await user.save();
+      res.status(200).json(user);
+    } else {
+      res.status(404).json({ message: 'User not found' });
+    }
+  } catch (error) {
+    console.error('Error updating user:', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+controllers.deleteUser = async (req, res) => {
+  const userId = req.params.id;
+  try {
+    const user = await USER.findByPk(userId);
+    if (user) {
+      await user.destroy();
+      res.status(204).send();
+    } else {
+      res.status(404).json({ message: 'User not found' });
+    }
+  } catch (error) {
+    console.error('Error deleting user:', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+module.exports = controllers;
