@@ -1,10 +1,10 @@
-const { anos_curso: ANOS_CURSO } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { anos_curso } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 
 const controllers = {};
 
 controllers.getAllAnosCurso = async (req, res) => {
     try {
-        const anosCurso = await ANOS_CURSO.findAll();
+        const anosCurso = await anos_curso.findAll();
         res.status(200).json(anosCurso);
     } catch (error) {
         console.error('Error fetching anos curso:', error);
@@ -15,7 +15,7 @@ controllers.getAllAnosCurso = async (req, res) => {
 controllers.getAnosCurso = async (req, res) => {
     const id_anos = req.params.id;
     try {
-        const anosCurso = await ANOS_CURSO.findByPk(id_anos);
+        const anosCurso = await anos_curso.findByPk(id_anos);
         if (anosCurso) {
             res.status(200).json(anosCurso);
         } else {
@@ -30,7 +30,7 @@ controllers.getAnosCurso = async (req, res) => {
 controllers.createAnosCurso = async (req, res) => {
     const { ANO} = req.body;
     try {
-        const newAnosCurso = await ANOS_CURSO.create({ ANO });
+        const newAnosCurso = await anos_curso.create({ ANO });
         res.status(201).json(newAnosCurso);
     } catch (error) {
         console.error('Error creating anos curso:', error);
@@ -42,7 +42,7 @@ controllers.updateAnosCurso = async (req, res) => {
     const anosCursoId = req.params.id;
     const { ANO } = req.body;
     try {
-        const anosCurso = await ANOS_CURSO.findByPk(anosCursoId);
+        const anosCurso = await anos_curso.findByPk(anosCursoId);
         if (anosCurso) {
             anosCurso.ANO = ANO;
             await anosCurso.save();
@@ -59,7 +59,7 @@ controllers.updateAnosCurso = async (req, res) => {
 controllers.deleteAnosCurso = async (req, res) => {
     const anosCursoId = req.params.id;
     try {
-        const anosCurso = await ANOS_CURSO.findByPk(anosCursoId);
+        const anosCurso = await anos_curso.findByPk(anosCursoId);
         if (anosCurso) {
             await anosCurso.destroy();
             res.status(204).send(); // No content

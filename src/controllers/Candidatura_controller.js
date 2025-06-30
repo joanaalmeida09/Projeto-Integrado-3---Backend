@@ -1,9 +1,9 @@
-const { candidatura: CANDIDATURA } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { candidatura } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 const controllers = {};
 
 controllers.getAllCandidaturas = async (req, res) => {
   try {
-    const candidaturas = await CANDIDATURA.findAll();
+    const candidaturas = await candidatura.findAll();
     res.status(200).json(candidaturas);
   } catch (error) {
     console.error('Error fetching candidaturas:', error);
@@ -14,7 +14,7 @@ controllers.getAllCandidaturas = async (req, res) => {
 controllers.getCandidatura = async (req, res) => {
   const id_candidatura = req.params.id;
   try {
-    const candidatura = await CANDIDATURA.findByPk(id_candidatura);
+    const candidatura = await candidatura.findByPk(id_candidatura);
     if (candidatura) {
       res.status(200).json(candidatura);
     } else {
@@ -29,7 +29,7 @@ controllers.getCandidatura = async (req, res) => {
 controllers.createCandidatura = async (req, res) => {
   const { user_id, id_aluno, id_proposta, prazo_candidatura } = req.body;
   try {
-    const newCandidatura = await CANDIDATURA.create({ user_id, id_aluno, id_proposta, prazo_candidatura });
+    const newCandidatura = await candidatura.create({ user_id, id_aluno, id_proposta, prazo_candidatura });
     res.status(201).json(newCandidatura);
   } catch (error) {
     console.error('Error creating candidatura:', error);
@@ -41,7 +41,7 @@ controllers.updateCandidatura = async (req, res) => {
   const id_candidatura = req.params.id;
   const { user_id, id_aluno, id_proposta, prazo_candidatura } = req.body;
   try {
-    const candidatura = await CANDIDATURA.findByPk(id_candidatura);
+    const candidatura = await candidatura.findByPk(id_candidatura);
     if (candidatura) {
       candidatura.user_id = user_id;
       candidatura.id_aluno = id_aluno;
@@ -60,7 +60,7 @@ controllers.updateCandidatura = async (req, res) => {
 controllers.deleteCandidatura = async (req, res) => {
   const id_candidatura = req.params.id;
   try {
-    const candidatura = await CANDIDATURA.findByPk(id_candidatura);
+    const candidatura = await candidatura.findByPk(id_candidatura);
     if (candidatura) {
       await candidatura.destroy();
       res.status(204).send();

@@ -1,11 +1,11 @@
-const { cursos: CURSOS } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { cursos} = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 
 const controllers = {};
 
 controllers.getAllCursos = async (req, res) => {
     try {
-        const cursos = await CURSOS.findAll();
-        res.status(200).json(cursos);
+        const cursos3 = await cursos.findAll();
+        res.status(200).json(cursos3);
     } catch (error) {
         console.error('Error fetching cursos:', error);
         res.status(500).json({ message: 'Internal Server Error' });
@@ -15,7 +15,7 @@ controllers.getAllCursos = async (req, res) => {
 controllers.getCursoById = async (req, res) => {
     const id_curso = req.params.id;
     try {
-        const curso = await CURSOS.findByPk(id_curso);
+        const curso = await cursos.findByPk(id_curso);
         if (curso) {
             res.status(200).json(curso);
         } else {
@@ -30,7 +30,7 @@ controllers.getCursoById = async (req, res) => {
 controllers.createCurso = async (req, res) => {
     const { NOME_CURSO } = req.body;
     try {
-        const newCurso = await CURSOS.create({ NOME_CURSO });
+        const newCurso = await cursos.create({ NOME_CURSO });
         res.status(201).json(newCurso);
     } catch (error) {
         console.error('Error creating curso:', error);
@@ -42,7 +42,7 @@ controllers.updateCurso = async (req, res) => {
     const cursoId = req.params.id;
     const { NOME_CURSO } = req.body;
     try {
-        const curso = await CURSOS.findByPk(cursoId);
+        const curso = await cursos.findByPk(cursoId);
         if (curso) {
             curso.NOME_CURSO = NOME_CURSO;
             await curso.save();
@@ -59,7 +59,7 @@ controllers.updateCurso = async (req, res) => {
 controllers.deleteCurso = async (req, res) => {
     const cursoId = req.params.id;
     try {
-        const curso = await CURSOS.findByPk(cursoId);
+        const curso = await cursos.findByPk(cursoId);
         if (curso) {
             await curso.destroy();
             res.status(204).send();

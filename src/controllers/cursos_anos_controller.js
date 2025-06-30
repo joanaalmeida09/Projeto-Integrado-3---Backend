@@ -1,10 +1,10 @@
-const { relationship_1: RELATIONSHIP_1 } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { _cursos_anos: cursos_anos } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 
 const controllers = {};
 
-controllers.getAllCurso_Aluno = async (req, res) => {
+controllers.getAllCurso_Ano = async (req, res) => {
     try {
-        const relationships = await RELATIONSHIP_1.findAll();
+        const relationships = await cursos_anos.findAll();
         res.status(200).json(relationships);
     } catch (error) {
         console.error('Error fetching relationships:', error);
@@ -12,12 +12,12 @@ controllers.getAllCurso_Aluno = async (req, res) => {
     }
 }
 
-controllers.getCurso_AlunoByIdAndType = async (req, res) => {
+controllers.getCurso_AnoByIdAndType = async (req, res) => {
     const id_relationship = req.params.id;
     const type = req.params.type;
     if (type == "aluno") {
         try {
-            const relationships = await RELATIONSHIP_1.findAll({ where: { ID_ALUNO: id_relationship } });
+            const relationships = await cursos_anos.findAll({ where: { ID_ALUNO: id_relationship } });
             res.status(200).json(relationships);
         } catch (error) {
             console.error('Error fetching relationships by aluno ID:', error);
@@ -26,7 +26,7 @@ controllers.getCurso_AlunoByIdAndType = async (req, res) => {
     }
     else if (type == "curso") {
         try {
-            const relationships = await RELATIONSHIP_1.findAll({ where: { ID_CURSO: id_relationship } });
+            const relationships = await cursos_anos.findAll({ where: { ID_CURSO: id_relationship } });
             res.status(200).json(relationships);
         } catch (error) {
             console.error('Error fetching relationships by curso ID:', error);
@@ -39,10 +39,10 @@ controllers.getCurso_AlunoByIdAndType = async (req, res) => {
     
 
 
-controllers.createCurso_Aluno = async (req, res) => {
+controllers.createCurso_Ano = async (req, res) => {
     const { ID_CURSO, ID_ALUNO } = req.body;
     try {
-        const newRelationship = await RELATIONSHIP_1.create({ ID_CURSO, USER_ID, ID_ALUNO });
+        const newRelationship = await cursos_anos.create({ ID_CURSO, USER_ID, ID_ALUNO });
         res.status(201).json(newRelationship);
     } catch (error) {
         console.error('Error creating relationship:', error);
@@ -50,7 +50,7 @@ controllers.createCurso_Aluno = async (req, res) => {
     }
 }
 
-controllers.updateCurso_Aluno = async (req, res) => {
+controllers.updateCurso_Ano = async (req, res) => {
     const id_relationship = req.params.id;
     const type = req.params.type;
     if (type !== "aluno" && type !== "curso") {
@@ -59,9 +59,9 @@ controllers.updateCurso_Aluno = async (req, res) => {
     const { ID_CURSO, USER_ID, ID_ALUNO } = req.body;
     if (type == "aluno") {
         try {
-            const relationship = await RELATIONSHIP_1.findAll({ where: { ID_ALUNO: id_relationship } });
+            const relationship = await cursos_anos.findAll({ where: { ID_ALUNO: id_relationship } });
             if (relationship.length > 0) {
-                await RELATIONSHIP_1.update({ ID_CURSO }, { where: { ID_ALUNO: id_relationship } });
+                await cursos_anos.update({ ID_CURSO }, { where: { ID_ALUNO: id_relationship } });
                 res.status(200).json({ message: 'Relationship updated successfully' });
             } else {
                 res.status(404).json({ message: 'Relationship not found for the given aluno ID' });
@@ -74,9 +74,9 @@ controllers.updateCurso_Aluno = async (req, res) => {
 
 } else if (type == "curso") {
         try {
-            const relationship = await RELATIONSHIP_1.findAll({ where: { ID_CURSO: id_relationship } });
+            const relationship = await cursos_anos.findAll({ where: { ID_CURSO: id_relationship } });
             if (relationship.length > 0) {
-                await RELATIONSHIP_1.update({ USER_ID, ID_ALUNO }, { where: { ID_CURSO: id_relationship } });
+                await cursos_anos.update({ USER_ID, ID_ALUNO }, { where: { ID_CURSO: id_relationship } });
                 res.status(200).json({ message: 'Relationship updated successfully' });
             } else {
                 res.status(404).json({ message: 'Relationship not found for the given curso ID' });
@@ -88,10 +88,10 @@ controllers.updateCurso_Aluno = async (req, res) => {
     }
 }
 
-controllers.deleteCurso_Aluno = async (req, res) => {
+controllers.deleteCurso_Ano = async (req, res) => {
     const id_relationship = req.params.id;
     try {
-        const relationship = await RELATIONSHIP_1.findAll({ where: { ID_ALUNO: id_relationship } });
+        const relationship = await cursos_anos.findAll({ where: { ID_ALUNO: id_relationship } });
         if (relationship) {
             await relationship.destroy();
             res.status(200).json({ message: 'Relationship deleted successfully' });

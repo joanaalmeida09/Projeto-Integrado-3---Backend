@@ -7,6 +7,14 @@ module.exports = function(sequelize, DataTypes) {
       allowNull: false,
       primaryKey: true
     },
+    roleid: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'roles',
+        key: 'roleid'
+      }
+    },
     email: {
       type: DataTypes.STRING(255),
       allowNull: false
@@ -37,6 +45,12 @@ module.exports = function(sequelize, DataTypes) {
         unique: true,
         fields: [
           { name: "user_id" },
+        ]
+      },
+      {
+        name: "user_roles_fk",
+        fields: [
+          { name: "roleid" },
         ]
       },
     ]

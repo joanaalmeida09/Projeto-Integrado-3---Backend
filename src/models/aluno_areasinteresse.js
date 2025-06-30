@@ -1,21 +1,12 @@
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
-  return sequelize.define('relationship_3', {
+  return sequelize.define('aluno_areasinteresse', {
     user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true,
       references: {
-        model: 'aluno_ex_aluno',
-        key: 'user_id'
-      }
-    },
-    id_aluno: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true,
-      references: {
-        model: 'aluno_ex_aluno',
+        model: 'USER',
         key: 'user_id'
       }
     },
@@ -30,38 +21,35 @@ module.exports = function(sequelize, DataTypes) {
     }
   }, {
     sequelize,
-    tableName: 'relationship_3',
+    tableName: 'aluno_areasinteresse',
     schema: 'public',
     timestamps: false,
     indexes: [
       {
-        name: "pk_relationship_3",
-        unique: true,
+        name: "aluno_areasinteresse2_fk",
         fields: [
-          { name: "user_id" },
-          { name: "id_aluno" },
           { name: "id_areainteresse" },
         ]
       },
       {
-        name: "relationship_3_pk",
+        name: "aluno_areasinteresse_fk",
+        fields: [
+          { name: "user_id" },
+        ]
+      },
+      {
+        name: "aluno_areasinteresse_pk",
         unique: true,
         fields: [
           { name: "user_id" },
-          { name: "id_aluno" },
           { name: "id_areainteresse" },
         ]
       },
       {
-        name: "relationship_5_fk",
+        name: "pk_aluno_areasinteresse",
+        unique: true,
         fields: [
           { name: "user_id" },
-          { name: "id_aluno" },
-        ]
-      },
-      {
-        name: "relationship_6_fk",
-        fields: [
           { name: "id_areainteresse" },
         ]
       },

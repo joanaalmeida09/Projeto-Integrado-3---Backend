@@ -1,11 +1,11 @@
-const { remocao_estudante: REMOCAO_ESTUDANTE } = require('../models');
+const { remocao_estudante} = require('../models');
 
 const controllers = {};
 
 // GET: Buscar todas as remoções
 controllers.getAllRemocoes = async (req, res) => {
   try {
-    const remocoes = await REMOCAO_ESTUDANTE.findAll();
+    const remocoes = await remocao_estudante.findAll();
     res.status(200).json(remocoes);
   } catch (error) {
     console.error('Erro ao buscar remoções:', error);
@@ -17,7 +17,7 @@ controllers.getAllRemocoes = async (req, res) => {
 controllers.getRemocaoById = async (req, res) => {
   const idRemocao = req.params.id;
   try {
-    const remocao = await REMOCAO_ESTUDANTE.findByPk(idRemocao);
+    const remocao = await remocao_estudante.findByPk(idRemocao);
     if (remocao) {
       res.status(200).json(remocao);
     } else {
@@ -33,7 +33,7 @@ controllers.getRemocaoById = async (req, res) => {
 controllers.createRemocao = async (req, res) => {
   const { ADM_USER_ID, ID_GESTOR_ADMIN, USER_ID, ID_ALUNO, VALIDACAO_REMOCAO } = req.body;
   try {
-    const novaRemocao = await REMOCAO_ESTUDANTE.create({
+    const novaRemocao = await remocao_estudante.create({
       ADM_USER_ID,
       ID_GESTOR_ADMIN,
       USER_ID,
@@ -52,7 +52,7 @@ controllers.updateRemocao = async (req, res) => {
   const idRemocao = req.params.id;
   const { ADM_USER_ID, ID_GESTOR_ADMIN, USER_ID, ID_ALUNO, VALIDACAO_REMOCAO } = req.body;
   try {
-    const remocao = await REMOCAO_ESTUDANTE.findByPk(idRemocao);
+    const remocao = await remocao_estudante.findByPk(idRemocao);
     if (remocao) {
       remocao.ADM_USER_ID = ADM_USER_ID;
       remocao.ID_GESTOR_ADMIN = ID_GESTOR_ADMIN;
@@ -74,7 +74,7 @@ controllers.updateRemocao = async (req, res) => {
 controllers.deleteRemocao = async (req, res) => {
   const idRemocao = req.params.id;
   try {
-    const remocao = await REMOCAO_ESTUDANTE.findByPk(idRemocao);
+    const remocao = await remocao_estudante.findByPk(idRemocao);
     if (remocao) {
       await remocao.destroy();
       res.status(200).json({ message: 'Remoção excluída com sucesso' });

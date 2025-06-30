@@ -1,7 +1,7 @@
 const express = require('express');
 // const authenticateJWT = require('../middleware/jwtMiddleware');
 const router = express.Router();
-const relationship5Controller = require('../controllers/relationship5_controller');
+const relationship5Controller = require('../controllers/proposta_competencias_controller');
 
 router.get('/', relationship5Controller.getAllCompetencia_Proposta);
 router.get('/:id/:type', relationship5Controller.getCompetencia_PropostaByIdAndType);

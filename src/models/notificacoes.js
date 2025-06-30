@@ -11,15 +11,7 @@ module.exports = function(sequelize, DataTypes) {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'admin_gestor_departamentos',
-        key: 'user_id'
-      }
-    },
-    id_gestor_admin: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: 'admin_gestor_departamentos',
+        model: 'USER',
         key: 'user_id'
       }
     },
@@ -42,6 +34,12 @@ module.exports = function(sequelize, DataTypes) {
     timestamps: false,
     indexes: [
       {
+        name: "criarnotificacoes_fk",
+        fields: [
+          { name: "user_id" },
+        ]
+      },
+      {
         name: "notificacoes_pk",
         unique: true,
         fields: [
@@ -53,13 +51,6 @@ module.exports = function(sequelize, DataTypes) {
         unique: true,
         fields: [
           { name: "id_notificacao" },
-        ]
-      },
-      {
-        name: "relationship_16_fk",
-        fields: [
-          { name: "user_id" },
-          { name: "id_gestor_admin" },
         ]
       },
     ]

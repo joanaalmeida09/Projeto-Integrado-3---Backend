@@ -1,11 +1,11 @@
-const { tipocontrato: TIPOCONTRATO } = require('../models');
+const { tipocontrato } = require('../models');
 
 const controllers = {};
 
 // GET: Get all contract types
 controllers.getAllTiposContrato = async (req, res) => {
   try {
-    const tipos = await TIPOCONTRATO.findAll();
+    const tipos = await tipocontrato.findAll();
     res.status(200).json(tipos);
   } catch (error) {
     console.error('Error fetching TIPOCONTRATO records:', error);
@@ -17,7 +17,7 @@ controllers.getAllTiposContrato = async (req, res) => {
 controllers.getTipoContratoById = async (req, res) => {
   const id = req.params.id;
   try {
-    const tipo = await TIPOCONTRATO.findByPk(id);
+    const tipo = await tipocontrato.findByPk(id);
     if (tipo) {
       res.status(200).json(tipo);
     } else {
@@ -33,7 +33,7 @@ controllers.getTipoContratoById = async (req, res) => {
 controllers.createTipoContrato = async (req, res) => {
   const { TIPOCONTRATO: tipoContrato } = req.body;
   try {
-    const newTipo = await TIPOCONTRATO.create({ TIPOCONTRATO: tipoContrato });
+    const newTipo = await tipocontrato.create({ TIPOCONTRATO: tipoContrato });
     res.status(201).json(newTipo);
   } catch (error) {
     console.error('Error creating TIPOCONTRATO:', error);
@@ -46,7 +46,7 @@ controllers.updateTipoContrato = async (req, res) => {
   const id = req.params.id;
   const { TIPOCONTRATO: tipoContrato } = req.body;
   try {
-    const tipo = await TIPOCONTRATO.findByPk(id);
+    const tipo = await tipocontrato.findByPk(id);
     if (tipo) {
       tipo.TIPOCONTRATO = tipoContrato;
       await tipo.save();
@@ -64,7 +64,7 @@ controllers.updateTipoContrato = async (req, res) => {
 controllers.deleteTipoContrato = async (req, res) => {
   const id = req.params.id;
   try {
-    const tipo = await TIPOCONTRATO.findByPk(id);
+    const tipo = await tipocontrato.findByPk(id);
     if (tipo) {
       await tipo.destroy();
       res.status(200).json({ message: 'Tipo de contrato removido com sucesso' });

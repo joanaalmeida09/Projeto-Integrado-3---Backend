@@ -1,11 +1,11 @@
-const { notificacoes: NOTIFICACOES } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { notificacoes } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 
 const controllers = {};
 
 controllers.getAllNotificacoes = async (req, res) => {
     try {
-        const notificacoes = await NOTIFICACOES.findAll();
-        res.status(200).json(notificacoes);
+        const notificacoes2 = await notificacoes.findAll();
+        res.status(200).json(notificacoes2);
     } catch (error) {
         console.error('Error fetching notificacoes:', error);
         res.status(500).json({ message: 'Internal Server Error' });
@@ -15,7 +15,7 @@ controllers.getAllNotificacoes = async (req, res) => {
 controllers.getNotificacaoById = async (req, res) => {
     const id_notificacao = req.params.id;
     try {
-        const notificacao = await NOTIFICACOES.findByPk(id_notificacao);
+        const notificacao = await notificacoes.findByPk(id_notificacao);
         if (notificacao) {
             res.status(200).json(notificacao);
         } else {
@@ -29,7 +29,7 @@ controllers.getNotificacaoById = async (req, res) => {
 controllers.createNotificacao = async (req, res) => {
     const {USER_ID, ID_GESTOR_ADMIN, TITULONOTIFICACAO, DESCRICAO, ALVO_NOTIFICACAO } = req.body;
     try {
-        const newNotificacao = await NOTIFICACOES.create({ USER_ID, ID_GESTOR_ADMIN, TITULONOTIFICACAO, DESCRICAO, ALVO_NOTIFICACAO });
+        const newNotificacao = await notificacoes.create({ USER_ID, ID_GESTOR_ADMIN, TITULONOTIFICACAO, DESCRICAO, ALVO_NOTIFICACAO });
         res.status(201).json(newNotificacao);
     } catch (error) {
         console.error('Error creating notificacao:', error);
@@ -41,7 +41,7 @@ controllers.updateNotificacao = async (req, res) => {
     const notificacaoId = req.params.id;
     const { USER_ID, ID_GESTOR_ADMIN, TITULONOTIFICACAO, DESCRICAO, ALVO_NOTIFICACAO } = req.body;
     try {
-        const notificacao = await NOTIFICACOES.findByPk(notificacaoId);
+        const notificacao = await notificacoes.findByPk(notificacaoId);
         if (notificacao) {
             notificacao.USER_ID = USER_ID;
             notificacao.ID_GESTOR_ADMIN = ID_GESTOR_ADMIN;
@@ -62,7 +62,7 @@ controllers.updateNotificacao = async (req, res) => {
 controllers.deleteNotificacao = async (req, res) => {
     const notificacaoId = req.params.id;
     try {
-        const notificacao = await NOTIFICACOES.findByPk(notificacaoId);
+        const notificacao = await notificacoes.findByPk(notificacaoId);
         if (notificacao) {
             await notificacao.destroy();
             res.status(204).send();

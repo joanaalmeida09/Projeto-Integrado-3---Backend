@@ -1,11 +1,11 @@
-const { relationship_2: RELATIONSHIP_2 } = require('../models'); // Sequelize returns lowercase keys unless customized
+const { aluno_cursos } = require('../models'); // Sequelize returns lowercase keys unless customized
 
 const controllers = {};
 
 // Get all relationships
-controllers.getAllCurso_Ano = async (req, res) => {
+controllers.getAllCurso_Aluno = async (req, res) => {
   try {
-    const relationships = await RELATIONSHIP_2.findAll();
+    const relationships = await aluno_cursos.findAll();
     res.status(200).json(relationships);
   } catch (error) {
     console.error('Error fetching relationships:', error);
@@ -14,13 +14,13 @@ controllers.getAllCurso_Ano = async (req, res) => {
 };
 
 // Get by ID and type (either curso or ano)
-controllers.getCurso_AnoByIdAndType = async (req, res) => {
+controllers.getCurso_AlunoByIdAndType = async (req, res) => {
   const id = req.params.id;
   const type = req.params.type;
 
   if (type === 'curso') {
     try {
-      const relationships = await RELATIONSHIP_2.findAll({ where: { ID_CURSO: id } });
+      const relationships = await aluno_cursos.findAll({ where: { ID_CURSO: id } });
       res.status(200).json(relationships);
     } catch (error) {
       console.error('Error fetching by curso ID:', error);
@@ -28,7 +28,7 @@ controllers.getCurso_AnoByIdAndType = async (req, res) => {
     }
   } else if (type === 'ano') {
     try {
-      const relationships = await RELATIONSHIP_2.findAll({ where: { ID_ANOS: id } });
+      const relationships = await aluno_cursos.findAll({ where: { ID_ANOS: id } });
       res.status(200).json(relationships);
     } catch (error) {
       console.error('Error fetching by ano ID:', error);
@@ -40,11 +40,11 @@ controllers.getCurso_AnoByIdAndType = async (req, res) => {
 };
 
 // Create a new relationship
-controllers.createCurso_Ano = async (req, res) => {
+controllers.createCurso_Aluno = async (req, res) => {
   const { ID_CURSO, ID_ANOS } = req.body;
 
   try {
-    const newRelationship = await RELATIONSHIP_2.create({ ID_CURSO, ID_ANOS });
+    const newRelationship = await aluno_cursos.create({ ID_CURSO, ID_ANOS });
     res.status(201).json(newRelationship);
   } catch (error) {
     console.error('Error creating relationship:', error);
@@ -53,7 +53,7 @@ controllers.createCurso_Ano = async (req, res) => {
 };
 
 // Update a relationship based on ID and type
-controllers.updateCurso_Ano = async (req, res) => {
+controllers.updateCurso_Aluno = async (req, res) => {
   const id = req.params.id;
   const type = req.params.type;
   const { ID_CURSO, ID_ANOS } = req.body;
@@ -74,7 +74,7 @@ controllers.updateCurso_Ano = async (req, res) => {
       updateFields = { ID_CURSO };
     }
 
-    const [updatedCount] = await RELATIONSHIP_2.update(updateFields, { where: condition });
+    const [updatedCount] = await aluno_cursos.update(updateFields, { where: condition });
 
     if (updatedCount > 0) {
       res.status(200).json({ message: 'Relationship updated successfully' });
@@ -88,13 +88,13 @@ controllers.updateCurso_Ano = async (req, res) => {
 };
 
 // Delete a relationship by ID (either by curso or ano)
-controllers.deleteCurso_Ano = async (req, res) => {
+controllers.deleteCurso_Aluno = async (req, res) => {
   const id = req.params.id;
 
   try {
-    const deletedCount = await RELATIONSHIP_2.destroy({
+    const deletedCount = await aluno_cursos.destroy({
       where: {
-        [RELATIONSHIP_2.sequelize.Op.or]: [
+        [aluno_cursos.sequelize.Op.or]: [
           { ID_CURSO: id },
           { ID_ANOS: id }
         ]

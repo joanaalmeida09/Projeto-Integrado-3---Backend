@@ -11,15 +11,7 @@ module.exports = function(sequelize, DataTypes) {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'aluno_ex_aluno',
-        key: 'user_id'
-      }
-    },
-    id_aluno: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: 'aluno_ex_aluno',
+        model: 'USER',
         key: 'user_id'
       }
     },
@@ -42,6 +34,12 @@ module.exports = function(sequelize, DataTypes) {
     timestamps: false,
     indexes: [
       {
+        name: "aluno_candidaturas_fk",
+        fields: [
+          { name: "user_id" },
+        ]
+      },
+      {
         name: "candidatura_pk",
         unique: true,
         fields: [
@@ -49,23 +47,16 @@ module.exports = function(sequelize, DataTypes) {
         ]
       },
       {
-        name: "pk_candidatura",
-        unique: true,
-        fields: [
-          { name: "id_candidatura" },
-        ]
-      },
-      {
-        name: "relationship_13_fk",
+        name: "candidatura_proposta_fk",
         fields: [
           { name: "id_proposta" },
         ]
       },
       {
-        name: "relationship_14_fk",
+        name: "pk_candidatura",
+        unique: true,
         fields: [
-          { name: "user_id" },
-          { name: "id_aluno" },
+          { name: "id_candidatura" },
         ]
       },
     ]

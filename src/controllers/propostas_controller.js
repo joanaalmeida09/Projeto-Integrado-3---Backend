@@ -1,10 +1,10 @@
-const { proposta: PROPOSTA } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { proposta } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 
 const controllers = {};
 
 controllers.getAllPropostas = async (req, res) => {
     try {
-        const propostas = await PROPOSTA.findAll();
+        const propostas = await proposta.findAll();
         res.status(200).json(propostas);
     } catch (error) {
         console.error('Error fetching propostas:', error);
@@ -15,9 +15,9 @@ controllers.getAllPropostas = async (req, res) => {
 controllers.getPropostaById = async (req, res) => {
     const id_proposta = req.params.id;
     try {
-        const proposta = await PROPOSTA.findByPk(id_proposta);
+        const proposta2 = await proposta.findByPk(id_proposta);
         if (proposta) {
-            res.status(200).json(proposta);
+            res.status(200).json(proposta2);
         } else {
             res.status(404).json({ message: 'Proposta not found' });
         }
@@ -30,7 +30,7 @@ controllers.getPropostaById = async (req, res) => {
 controllers.createProposta = async (req, res) => {
     const { USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA } = req.body;
     try {
-        const newProposta = await PROPOSTA.create({ USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA });
+        const newProposta = await proposta.create({ USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA });
         res.status(201).json(newProposta);
     } catch (error) {
         console.error('Error creating proposta:', error);
@@ -42,10 +42,10 @@ controllers.updateProposta = async (req, res) => {
     const id_proposta = req.params.id;
     const { USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA } = req.body;
     try {
-        const proposta = await PROPOSTA.findByPk(id_proposta);
-        if (proposta) {
-            await proposta.update({ USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA });
-            res.status(200).json(proposta);
+        const proposta2 = await proposta.findByPk(id_proposta);
+        if (proposta2) {
+            await proposta2.update({ USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA });
+            res.status(200).json(proposta2);
         } else {
             res.status(404).json({ message: 'Proposta not found' });
         }
@@ -57,9 +57,9 @@ controllers.updateProposta = async (req, res) => {
 controllers.deleteProposta = async (req, res) => {
     const id_proposta = req.params.id;
     try {
-        const proposta = await PROPOSTA.findByPk(id_proposta);
-        if (proposta) {
-            await proposta.destroy();
+        const propostaD = await proposta.findByPk(id_proposta);
+        if (propostaD) {
+            await propostaD.destroy();
             res.status(204).send();
         } else {
             res.status(404).json({ message: 'Proposta not found' });

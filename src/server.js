@@ -8,25 +8,33 @@ require('dotenv').config();
 const uploadRoute = require('./routes/upload_route');
 
 // Actual Routes
-const userRoute = require('./routes/user_route');
-const adminRoute = require('./routes/admin_route');
-const adminGestorDepartamentoRoute = require('./routes/admin_gestor_departamentos_route');
-const alunoExAlunoRoute = require('./routes/aluno_ex_aluno_route');
-const anosCursoRoute = require('./routes/anos_curso_route');
-const areasInteresseRoute = require('./routes/areas_interesse_route');
+const aluno_interesseRoute = require('./routes/aluno_interesse_route'); 
+const aluno_competenciasRoute = require('./routes/aluno_competencias');
+const aluno_cursoRoute = require('./routes/aluno_curso_route');
+const anos_cursosRoute = require('./routes/cursos_anos_route');
+const areasInteresseRoute = require('./routes/areas_interesse_route'); 
 const candidaturaRoute = require('./routes/candidatura_routes');
 const competenciasSoftSkillsRoute = require('./routes/competencias_soft_skills_route');
 const cursosRoute = require('./routes/cursos_route');
-const empresaRoute = require('./routes/empresa_route');
 const notificacaesRoute = require('./routes/notificacoes_route');
 const propostasRoute = require('./routes/proposta_route');
-const relationship1Route = require('./routes/relationship1_route');
-const relationship2Route = require('./routes/relationship2_route');
-const relationship3Route = require('./routes/relationship3_route'); 
-const relationship4Route = require('./routes/relationship4_route');
-const  relationship5Route = require('./routes/relationship5_route'); 
+const  propostaCompetenciasRoute = require('./routes/proposta_competencias_route'); 
 const remocao_estudanteRoute = require('./routes/remocao_estudante_route');
+const roleRoutes = require('./routes/role_route');
+const tipo_contrato = require('./routes/tipo_contrato_route');
 const tipo_proposta = require('./routes/tipo_proposta_route');
+const userRoute = require('./routes/user_route'); 
+const anosCursoRoute = require('./routes/anos_curso_route'); 
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -50,25 +58,35 @@ app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.use('/upload', uploadRoute);
-app.use('/users', userRoute);
-app.use('/admin', adminRoute);
-app.use('/admin_gestor_departamentos', adminGestorDepartamentoRoute);
-app.use('/aluno_ex_aluno', alunoExAlunoRoute);
-app.use('/anos_curso', anosCursoRoute);
+app.use('/aluno_interesse', aluno_interesseRoute);
+app.use('/aluno_competencias', aluno_competenciasRoute);
+app.use('/aluno_curso', aluno_cursoRoute);
+app.use('/anos_cursos', anos_cursosRoute);
 app.use('/areas_interesse', areasInteresseRoute);
 app.use('/candidatura', candidaturaRoute);
 app.use('/competencias_soft_skills', competenciasSoftSkillsRoute);
 app.use('/cursos', cursosRoute);
-app.use('/empresa', empresaRoute);
 app.use('/notificacoes', notificacaesRoute);
 app.use('/propostas', propostasRoute);
-app.use('/relationship1', relationship1Route);
-app.use('/relationship2', relationship2Route);
-app.use('/relationship3', relationship3Route);
-app.use('/relationship4', relationship4Route);
-app.use('/relationship5', relationship5Route);
+app.use('/propostaCompetenciasRoute', propostaCompetenciasRoute);
 app.use('/remocao_estudante', remocao_estudanteRoute);
+app.use('/roles', roleRoutes);
+app.use('/tipo_contrato', tipo_contrato);
 app.use('/tipo_proposta', tipo_proposta);
+app.use('/users', userRoute);
+app.use('/anos_curso', anosCursoRoute);
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -11,24 +11,16 @@ module.exports = function(sequelize, DataTypes) {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'admin_gestor_departamentos',
+        model: 'USER',
         key: 'user_id'
       }
     },
-    id_gestor_admin: {
+    use_user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'admin_gestor_departamentos',
+        model: 'USER',
         key: 'user_id'
-      }
-    },
-    id_empresa: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: 'empresa',
-        key: 'id_empresa'
       }
     },
     id_tipoproposta: {
@@ -74,6 +66,12 @@ module.exports = function(sequelize, DataTypes) {
     timestamps: false,
     indexes: [
       {
+        name: "aluno_proposta_fk",
+        fields: [
+          { name: "use_user_id" },
+        ]
+      },
+      {
         name: "pk_proposta",
         unique: true,
         fields: [
@@ -88,28 +86,21 @@ module.exports = function(sequelize, DataTypes) {
         ]
       },
       {
-        name: "relationship_11_fk",
-        fields: [
-          { name: "id_tipoproposta" },
-        ]
-      },
-      {
-        name: "relationship_12_fk",
+        name: "proposta_tipocontrato_fk",
         fields: [
           { name: "id_tipocontrato" },
         ]
       },
       {
-        name: "relationship_15_fk",
+        name: "proposta_tipoproposta_fk",
         fields: [
-          { name: "id_empresa" },
+          { name: "id_tipoproposta" },
         ]
       },
       {
         name: "validarproposta_fk",
         fields: [
           { name: "user_id" },
-          { name: "id_gestor_admin" },
         ]
       },
     ]

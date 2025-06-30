@@ -1,6 +1,6 @@
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
-  return sequelize.define('admin_gestor_departamentos', {
+  return sequelize.define('aluno_competencias', {
     user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -10,50 +10,47 @@ module.exports = function(sequelize, DataTypes) {
         key: 'user_id'
       }
     },
-    id_gestor_admin: {
-      autoIncrement: true,
+    id_competencia_skill: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      primaryKey: true
-    },
-    email: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    password_hash: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    nome_user: {
-      type: DataTypes.STRING(255),
-      allowNull: false
+      primaryKey: true,
+      references: {
+        model: 'competencias_soft_skills',
+        key: 'id_competencia_skill'
+      }
     }
   }, {
     sequelize,
-    tableName: 'admin_gestor_departamentos',
+    tableName: 'aluno_competencias',
     schema: 'public',
     timestamps: false,
     indexes: [
       {
-        name: "admin_gestor_departamentos_pk",
-        unique: true,
+        name: "aluno_competencias2_fk",
         fields: [
-          { name: "user_id" },
-          { name: "id_gestor_admin" },
+          { name: "id_competencia_skill" },
         ]
       },
       {
-        name: "inheritance_2_fk",
+        name: "aluno_competencias_fk",
         fields: [
           { name: "user_id" },
         ]
       },
       {
-        name: "pk_admin_gestor_departamentos",
+        name: "aluno_competencias_pk",
         unique: true,
         fields: [
           { name: "user_id" },
-          { name: "id_gestor_admin" },
+          { name: "id_competencia_skill" },
+        ]
+      },
+      {
+        name: "pk_aluno_competencias",
+        unique: true,
+        fields: [
+          { name: "user_id" },
+          { name: "id_competencia_skill" },
         ]
       },
     ]

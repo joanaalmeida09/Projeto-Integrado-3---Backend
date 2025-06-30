@@ -1,11 +1,11 @@
-const { tipoproposta: TIPOPROPOSTA } = require('../models');
+const { tipoproposta } = require('../models');
 
 const controllers = {};
 
 // GET: Fetch all TIPOPROPOSTA records
 controllers.getAllTiposProposta = async (req, res) => {
   try {
-    const tipos = await TIPOPROPOSTA.findAll();
+    const tipos = await tipoproposta.findAll();
     res.status(200).json(tipos);
   } catch (error) {
     console.error('Error fetching TIPOPROPOSTA:', error);
@@ -17,7 +17,7 @@ controllers.getAllTiposProposta = async (req, res) => {
 controllers.getTipoPropostaById = async (req, res) => {
   const id = req.params.id;
   try {
-    const tipo = await TIPOPROPOSTA.findByPk(id);
+    const tipo = await tipoproposta.findByPk(id);
     if (tipo) {
       res.status(200).json(tipo);
     } else {
@@ -33,7 +33,7 @@ controllers.getTipoPropostaById = async (req, res) => {
 controllers.createTipoProposta = async (req, res) => {
   const { NOMETIPOPROPOSTA } = req.body;
   try {
-    const newTipo = await TIPOPROPOSTA.create({ NOMETIPOPROPOSTA });
+    const newTipo = await tipoproposta.create({ NOMETIPOPROPOSTA });
     res.status(201).json(newTipo);
   } catch (error) {
     console.error('Error creating TIPOPROPOSTA:', error);
@@ -46,7 +46,7 @@ controllers.updateTipoProposta = async (req, res) => {
   const id = req.params.id;
   const { NOMETIPOPROPOSTA } = req.body;
   try {
-    const tipo = await TIPOPROPOSTA.findByPk(id);
+    const tipo = await tipoproposta.findByPk(id);
     if (tipo) {
       tipo.NOMETIPOPROPOSTA = NOMETIPOPROPOSTA;
       await tipo.save();
@@ -64,7 +64,7 @@ controllers.updateTipoProposta = async (req, res) => {
 controllers.deleteTipoProposta = async (req, res) => {
   const id = req.params.id;
   try {
-    const tipo = await TIPOPROPOSTA.findByPk(id);
+    const tipo = await tipoproposta.findByPk(id);
     if (tipo) {
       await tipo.destroy();
       res.status(200).json({ message: 'Tipo de proposta removido com sucesso' });

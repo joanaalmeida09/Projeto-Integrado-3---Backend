@@ -1,4 +1,4 @@
-const { relationship_5: RELATIONSHIP_5 } = require('../models');
+const { proposta_competencias } = require('../models');
 const { Op } = require('sequelize');
 
 const controllers = {};
@@ -6,7 +6,7 @@ const controllers = {};
 // GET all relationships
 controllers.getAllCompetencia_Proposta = async (req, res) => {
   try {
-    const relationships = await RELATIONSHIP_5.findAll();
+    const relationships = await proposta_competencias.findAll();
     res.status(200).json(relationships);
   } catch (error) {
     console.error('Error fetching relationships:', error);
@@ -30,7 +30,7 @@ controllers.getCompetencia_PropostaByIdAndType = async (req, res) => {
   }
 
   try {
-    const relationships = await RELATIONSHIP_5.findAll({ where });
+    const relationships = await proposta_competencias.findAll({ where });
     res.status(200).json(relationships);
   } catch (error) {
     console.error('Error fetching by type:', error);
@@ -43,7 +43,7 @@ controllers.createCompetencia_Proposta = async (req, res) => {
   const { ID_COMPETENCIA_SKILL, ID_PROPOSTA } = req.body;
 
   try {
-    const newRelationship = await RELATIONSHIP_5.create({ ID_COMPETENCIA_SKILL, ID_PROPOSTA });
+    const newRelationship = await proposta_competencias.create({ ID_COMPETENCIA_SKILL, ID_PROPOSTA });
     res.status(201).json(newRelationship);
   } catch (error) {
     console.error('Error creating relationship:', error);
@@ -68,7 +68,7 @@ controllers.updateCompetencia_Proposta = async (req, res) => {
   }
 
   try {
-    const [updatedCount] = await RELATIONSHIP_5.update(
+    const [updatedCount] = await proposta_competencias.update(
       { ID_COMPETENCIA_SKILL, ID_PROPOSTA },
       { where }
     );
@@ -89,7 +89,7 @@ controllers.deleteCompetencia_Proposta = async (req, res) => {
   const id = req.params.id;
 
   try {
-    const deletedCount = await RELATIONSHIP_5.destroy({
+    const deletedCount = await proposta_competencias.destroy({
       where: {
         [Op.or]: [
           { ID_COMPETENCIA_SKILL: id },

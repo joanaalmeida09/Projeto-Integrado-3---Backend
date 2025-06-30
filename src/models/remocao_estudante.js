@@ -2,40 +2,23 @@ const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
   return sequelize.define('remocao_estudante', {
     id_remocao: {
-      autoIncrement: true,
       type: DataTypes.INTEGER,
       allowNull: false,
       primaryKey: true
-    },
-    adm_user_id: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: 'admin_gestor_departamentos',
-        key: 'user_id'
-      }
-    },
-    id_gestor_admin: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      references: {
-        model: 'admin_gestor_departamentos',
-        key: 'user_id'
-      }
     },
     user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'aluno_ex_aluno',
+        model: 'USER',
         key: 'user_id'
       }
     },
-    id_aluno: {
+    use_user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
-        model: 'aluno_ex_aluno',
+        model: 'USER',
         key: 'user_id'
       }
     },
@@ -52,8 +35,7 @@ module.exports = function(sequelize, DataTypes) {
       {
         name: "pede_remocao_fk",
         fields: [
-          { name: "user_id" },
-          { name: "id_aluno" },
+          { name: "use_user_id" },
         ]
       },
       {
@@ -73,8 +55,7 @@ module.exports = function(sequelize, DataTypes) {
       {
         name: "valida_remocao_fk",
         fields: [
-          { name: "adm_user_id" },
-          { name: "id_gestor_admin" },
+          { name: "user_id" },
         ]
       },
     ]

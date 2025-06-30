@@ -1,10 +1,10 @@
-const { areas_interesse: AREAS_INTERESSE } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { areas_interesse } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 
 const controllers = {};
 
 controllers.getAllAreasInteresse = async (req, res) => {
     try {
-        const areasInteresse = await AREAS_INTERESSE.findAll();
+        const areasInteresse = await areas_interesse.findAll();
         res.status(200).json(areasInteresse);
     } catch (error) {
         console.error('Error fetching areas de interesse:', error);
@@ -15,7 +15,7 @@ controllers.getAllAreasInteresse = async (req, res) => {
 controllers.getAreasInteresse = async (req, res) => {
     const id_areainteresse = req.params.id;
     try {
-        const areasInteresse = await AREAS_INTERESSE.findByPk(id_areainteresse);
+        const areasInteresse = await areas_interesse.findByPk(id_areainteresse);
         if (areasInteresse) {
             res.status(200).json(areasInteresse);
         } else {
@@ -30,7 +30,7 @@ controllers.getAreasInteresse = async (req, res) => {
 controllers.createAreasInteresse = async (req, res) => {
     const { NOME_AREAINTERESSE } = req.body;
     try {
-        const newAreaInteresse = await AREAS_INTERESSE.create({ NOME_AREAINTERESSE });
+        const newAreaInteresse = await areas_interesse.create({ NOME_AREAINTERESSE });
         res.status(201).json(newAreaInteresse);
     } catch (error) {
         console.error('Error creating area de interesse:', error);
@@ -42,7 +42,7 @@ controllers.updateAreasInteresse = async (req, res) => {
     const areasInteresseId = req.params.id;
     const { NOME_AREAINTERESSE } = req.body;
     try {
-        const areasInteresse = await AREAS_INTERESSE.findByPk(areasInteresseId);
+        const areasInteresse = await areas_interesse.findByPk(areasInteresseId);
         if (areasInteresse) {
             areasInteresse.NOME_AREAINTERESSE = NOME_AREAINTERESSE;
             await areasInteresse.save();
@@ -59,7 +59,7 @@ controllers.updateAreasInteresse = async (req, res) => {
 controllers.deleteAreasInteresse = async (req, res) => {
     const areasInteresseId = req.params.id;
     try {
-        const areasInteresse = await AREAS_INTERESSE.findByPk(areasInteresseId);
+        const areasInteresse = await areas_interesse.findByPk(areasInteresseId);
         if (areasInteresse) {
             await areasInteresse.destroy();
             res.status(204).send(); // No content

@@ -1,12 +1,12 @@
-const { relationship_3: RELATIONSHIP_3 } = require('../models');
+const { aluno_competencias } = require('../models');
 const { Op } = require('sequelize');
 
 const controllers = {};
 
-// Get all relationships
-controllers.getAllAlunoInteresse = async (req, res) => {
+// GET all relationships
+controllers.getAllAlunoCompetencia = async (req, res) => {
   try {
-    const relationships = await RELATIONSHIP_3.findAll();
+    const relationships = await aluno_competencias.findAll();
     res.status(200).json(relationships);
   } catch (error) {
     console.error('Error fetching relationships:', error);
@@ -14,8 +14,8 @@ controllers.getAllAlunoInteresse = async (req, res) => {
   }
 };
 
-// Get by ID and type (user, aluno, interesse)
-controllers.getCurso_AlunoInteresse = async (req, res) => {
+// GET by ID and type (user, aluno, competencia)
+controllers.getCurso_AlunoCompetencia = async (req, res) => {
   const id = req.params.id;
   const type = req.params.type;
 
@@ -25,14 +25,14 @@ controllers.getCurso_AlunoInteresse = async (req, res) => {
     where = { USER_ID: id };
   } else if (type === 'aluno') {
     where = { ID_ALUNO: id };
-  } else if (type === 'interesse') {
-    where = { ID_AREAINTERESSE: id };
+  } else if (type === 'competencia') {
+    where = { ID_COMPETENCIA_SKILL: id };
   } else {
-    return res.status(400).json({ message: 'Invalid type parameter. Use "user", "aluno", or "interesse".' });
+    return res.status(400).json({ message: 'Invalid type parameter. Use "user", "aluno", or "competencia".' });
   }
 
   try {
-    const relationships = await RELATIONSHIP_3.findAll({ where });
+    const relationships = await aluno_competencias.findAll({ where });
     res.status(200).json(relationships);
   } catch (error) {
     console.error('Error fetching by type:', error);
@@ -40,12 +40,12 @@ controllers.getCurso_AlunoInteresse = async (req, res) => {
   }
 };
 
-// Create a new relationship
-controllers.createAlunoInteresse = async (req, res) => {
-  const { USER_ID, ID_ALUNO, ID_AREAINTERESSE } = req.body;
+// POST create relationship
+controllers.createAlunoCompetencia = async (req, res) => {
+  const { USER_ID, ID_ALUNO, ID_COMPETENCIA_SKILL } = req.body;
 
   try {
-    const newRelationship = await RELATIONSHIP_3.create({ USER_ID, ID_ALUNO, ID_AREAINTERESSE });
+    const newRelationship = await aluno_competencias.create({ USER_ID, ID_ALUNO, ID_COMPETENCIA_SKILL });
     res.status(201).json(newRelationship);
   } catch (error) {
     console.error('Error creating relationship:', error);
@@ -53,11 +53,11 @@ controllers.createAlunoInteresse = async (req, res) => {
   }
 };
 
-// Update a relationship by matching one field (not ideal with composite PKs)
-controllers.updateAlunoInteresse = async (req, res) => {
+// PUT update relationship by single identifier (user, aluno, competencia)
+controllers.updateAlunoCompetencia = async (req, res) => {
   const id = req.params.id;
   const type = req.params.type;
-  const { USER_ID, ID_ALUNO, ID_AREAINTERESSE } = req.body;
+  const { USER_ID, ID_ALUNO, ID_COMPETENCIA_SKILL } = req.body;
 
   let where = {};
 
@@ -65,15 +65,15 @@ controllers.updateAlunoInteresse = async (req, res) => {
     where = { USER_ID: id };
   } else if (type === 'aluno') {
     where = { ID_ALUNO: id };
-  } else if (type === 'interesse') {
-    where = { ID_AREAINTERESSE: id };
+  } else if (type === 'competencia') {
+    where = { ID_COMPETENCIA_SKILL: id };
   } else {
-    return res.status(400).json({ message: 'Invalid type parameter. Use "user", "aluno", or "interesse".' });
+    return res.status(400).json({ message: 'Invalid type parameter. Use "user", "aluno", or "competencia".' });
   }
 
   try {
-    const [updatedCount] = await RELATIONSHIP_3.update(
-      { USER_ID, ID_ALUNO, ID_AREAINTERESSE },
+    const [updatedCount] = await aluno_competencias.update(
+      { USER_ID, ID_ALUNO, ID_COMPETENCIA_SKILL },
       { where }
     );
 
@@ -88,17 +88,17 @@ controllers.updateAlunoInteresse = async (req, res) => {
   }
 };
 
-// Delete by any one of the PK fields
-controllers.deleteAlunoInteresse = async (req, res) => {
+// DELETE by any one of the keys
+controllers.deleteAlunoCompetencia = async (req, res) => {
   const id = req.params.id;
 
   try {
-    const deletedCount = await RELATIONSHIP_3.destroy({
+    const deletedCount = await aluno_competencias.destroy({
       where: {
         [Op.or]: [
           { USER_ID: id },
           { ID_ALUNO: id },
-          { ID_AREAINTERESSE: id }
+          { ID_COMPETENCIA_SKILL: id }
         ]
       }
     });

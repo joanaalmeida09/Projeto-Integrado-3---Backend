@@ -1,6 +1,15 @@
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
-  return sequelize.define('admin', {
+  return sequelize.define('aluno_cursos', {
+    id_curso: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      primaryKey: true,
+      references: {
+        model: 'cursos',
+        key: 'id_curso'
+      }
+    },
     user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -9,51 +18,39 @@ module.exports = function(sequelize, DataTypes) {
         model: 'USER',
         key: 'user_id'
       }
-    },
-    admin_id: {
-      autoIncrement: true,
-      type: DataTypes.INTEGER,
-      allowNull: false,
-      primaryKey: true
-    },
-    email: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    password_hash: {
-      type: DataTypes.STRING(255),
-      allowNull: false
-    },
-    nome_user: {
-      type: DataTypes.STRING(255),
-      allowNull: false
     }
   }, {
     sequelize,
-    tableName: 'admin',
+    tableName: 'aluno_cursos',
     schema: 'public',
     timestamps: false,
     indexes: [
       {
-        name: "admin_pk",
-        unique: true,
-        fields: [
-          { name: "user_id" },
-          { name: "admin_id" },
-        ]
-      },
-      {
-        name: "inheritance_1_fk",
+        name: "aluno_cursos2_fk",
         fields: [
           { name: "user_id" },
         ]
       },
       {
-        name: "pk_admin",
+        name: "aluno_cursos_fk",
+        fields: [
+          { name: "id_curso" },
+        ]
+      },
+      {
+        name: "aluno_cursos_pk",
         unique: true,
         fields: [
+          { name: "id_curso" },
           { name: "user_id" },
-          { name: "admin_id" },
+        ]
+      },
+      {
+        name: "pk_aluno_cursos",
+        unique: true,
+        fields: [
+          { name: "id_curso" },
+          { name: "user_id" },
         ]
       },
     ]

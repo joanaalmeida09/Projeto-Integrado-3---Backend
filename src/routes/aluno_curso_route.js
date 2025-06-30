@@ -2,7 +2,7 @@ const express = require('express');
 // const authenticateJWT = require('../middleware/jwtMiddleware');
 const router = express.Router();
 
-const relationship1_Controller = require('../controllers/relationship1_controller');
+const relationship1_Controller = require('../controllers/aluno_cursos_controller');
 
 router.get('/', relationship1_Controller.getAllCurso_Aluno);
 router.get('/:id/:type', relationship1_Controller.getCurso_AlunoByIdAndType);

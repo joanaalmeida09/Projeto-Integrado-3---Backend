@@ -77,4 +77,23 @@ controllers.deleteUser = async (req, res) => {
   }
 };
 
+controllers.login = async (req, res) => {
+  const { email, password_hash } = req.body;
+
+  try {
+    const user = await USER.findOne({
+      where: { email: email, password_hash: password_hash }
+    });
+
+    if (user) {
+      res.status(200).send(user);
+    } else {
+      res.status(404).json({ message: 'User not found' });
+    }
+  } catch (error) {
+    console.error('Erro no login:', error);
+    res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
 module.exports = controllers;

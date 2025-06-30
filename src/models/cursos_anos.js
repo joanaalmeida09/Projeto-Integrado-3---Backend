@@ -1,6 +1,6 @@
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
-  return sequelize.define('relationship_2', {
+  return sequelize.define('cursos_anos', {
     id_curso: {
       type: DataTypes.INTEGER,
       allowNull: false,
@@ -21,12 +21,24 @@ module.exports = function(sequelize, DataTypes) {
     }
   }, {
     sequelize,
-    tableName: 'relationship_2',
+    tableName: 'cursos_anos',
     schema: 'public',
     timestamps: false,
     indexes: [
       {
-        name: "pk_relationship_2",
+        name: "cursos_anos2_fk",
+        fields: [
+          { name: "id_anos" },
+        ]
+      },
+      {
+        name: "cursos_anos_fk",
+        fields: [
+          { name: "id_curso" },
+        ]
+      },
+      {
+        name: "cursos_anos_pk",
         unique: true,
         fields: [
           { name: "id_curso" },
@@ -34,22 +46,10 @@ module.exports = function(sequelize, DataTypes) {
         ]
       },
       {
-        name: "relationship_2_pk",
+        name: "pk_cursos_anos",
         unique: true,
         fields: [
           { name: "id_curso" },
-          { name: "id_anos" },
-        ]
-      },
-      {
-        name: "relationship_3_fk",
-        fields: [
-          { name: "id_curso" },
-        ]
-      },
-      {
-        name: "relationship_4_fk",
-        fields: [
           { name: "id_anos" },
         ]
       },

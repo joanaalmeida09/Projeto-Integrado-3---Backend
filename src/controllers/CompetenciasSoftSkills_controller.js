@@ -1,9 +1,9 @@
-const { competencias_soft_skills: COMPETENCIAS_SOFT_SKILLS } = require('../models'); // Destructure correctly — Sequelize model name is lowercase
+const { competencias_soft_skills} = require('../models'); // Destructure correctly — Sequelize model name is lowercase
 const controllers = {};
 
 controllers.getAllCss = async (req, res) => {
     try {
-        const competenciasSoftSkills = await COMPETENCIAS_SOFT_SKILLS.findAll();
+        const competenciasSoftSkills = await competencias_soft_skills.findAll();
         res.json(competenciasSoftSkills);
     } catch (error) {
         console.error('Error fetching competencias soft skills:', error);
@@ -14,7 +14,7 @@ controllers.getAllCss = async (req, res) => {
 controllers.getCss = async (req, res) => {
     const { id_competencia_skill } = req.params;
     try {
-        const competenciasSoftSkills = await COMPETENCIAS_SOFT_SKILLS.findByPk(id_competencia_skill);
+        const competenciasSoftSkills = await competencias_soft_skills.findByPk(id_competencia_skill);
         if (!competenciasSoftSkills) {
             return res.status(404).json({ error: 'Competencias soft skills not found' });
         }
@@ -28,7 +28,7 @@ controllers.getCss = async (req, res) => {
 controllers.createCss = async (req, res) => {
     const { COMPETENCIA_SKILL, NOME_COMPETENCIA_SKILL, DESC_COMPETENCIA_SKILL } = req.body;
     try {
-        const newCompetenciaSoftSkill = await COMPETENCIAS_SOFT_SKILLS.create({
+        const newCompetenciaSoftSkill = await competencias_soft_skills.create({
             COMPETENCIA_SKILL,
             NOME_COMPETENCIA_SKILL,
             DESC_COMPETENCIA_SKILL
@@ -44,7 +44,7 @@ controllers.updateCss = async (req, res) => {
     const { id_competencia_skill } = req.params;
     const { COMPETENCIA_SKILL, NOME_COMPETENCIA_SKILL, DESC_COMPETENCIA_SKILL } = req.body;
     try {
-        const competenciasSoftSkills = await COMPETENCIAS_SOFT_SKILLS.findByPk(id_competencia_skill);
+        const competenciasSoftSkills = await competencias_soft_skills.findByPk(id_competencia_skill);
         if (!competenciasSoftSkills) {
             return res.status(404).json({ error: 'Competencias soft skills not found' });
         }
@@ -62,7 +62,7 @@ controllers.updateCss = async (req, res) => {
 controllers.deleteCss = async (req, res) => {
     const { id_competencia_skill } = req.params;
     try {
-        const competenciasSoftSkills = await COMPETENCIAS_SOFT_SKILLS.findByPk(id_competencia_skill);
+        const competenciasSoftSkills = await competencias_soft_skills.findByPk(id_competencia_skill);
         if (!competenciasSoftSkills) {
             return res.status(404).json({ error: 'Competencias soft skills not found' });
         }
