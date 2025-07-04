@@ -28,9 +28,23 @@ controllers.getPropostaById = async (req, res) => {
 }
 
 controllers.createProposta = async (req, res) => {
-    const { USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA } = req.body;
+    const { USER_ID, USE_USER_ID,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA, PHOTO_PATH } = req.body;
+    console.log("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+    console.log(req.body)
     try {
-        const newProposta = await proposta.create({ USER_ID, ID_GESTOR_ADMIN,ID_EMPRESA,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA });
+        const newProposta = await proposta.create({
+        id_proposta: null,
+        user_id: USER_ID,
+        use_user_id: USE_USER_ID,
+        id_tipoproposta: ID_TIPOPROPOSTA,
+        id_tipocontrato: ID_TIPOCONTRATO,
+        titulo: TITULO,
+        localtrabalho: LOCALTRABALHO,
+        descricao: DESCRICAO,
+        contactoentrevista: CONTACTOENTREVISTA,
+        validada: VALIDADA,
+        photo_path:PHOTO_PATH
+    });
         res.status(201).json(newProposta);
     } catch (error) {
         console.error('Error creating proposta:', error);

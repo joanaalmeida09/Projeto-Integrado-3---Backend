@@ -55,6 +55,10 @@ module.exports = function(sequelize, DataTypes) {
       type: DataTypes.STRING(100),
       allowNull: false
     },
+    photo_path:{
+      type: DataTypes.STRING(300),
+      allowNull: true
+    },
     validada: {
       type: DataTypes.BOOLEAN,
       allowNull: false
