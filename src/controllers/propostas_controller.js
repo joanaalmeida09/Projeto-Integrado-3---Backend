@@ -29,7 +29,6 @@ controllers.getPropostaById = async (req, res) => {
 
 controllers.createProposta = async (req, res) => {
     const { USER_ID, USE_USER_ID,ID_TIPOPROPOSTA,  ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA, PHOTO_PATH } = req.body;
-    console.log("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
     console.log(req.body)
     try {
         const newProposta = await proposta.create({
