@@ -41,16 +41,22 @@ controllers.getCurso_AlunoByIdAndType = async (req, res) => {
 
 // Create a new relationship
 controllers.createCurso_Aluno = async (req, res) => {
-  const { ID_CURSO, ID_ANOS } = req.body;
+  const { ID_CURSO, id_user } = req.body;
+  console.log(req.body);
 
   try {
-    const newRelationship = await aluno_cursos.create({ ID_CURSO, ID_ANOS });
+    const newRelationship = await aluno_cursos.create({
+      id_curso: ID_CURSO,
+      user_id: id_user
+    });
+
     res.status(201).json(newRelationship);
   } catch (error) {
     console.error('Error creating relationship:', error);
     res.status(500).json({ message: 'Internal Server Error' });
   }
 };
+
 
 // Update a relationship based on ID and type
 controllers.updateCurso_Aluno = async (req, res) => {

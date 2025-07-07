@@ -31,9 +31,9 @@ controllers.getUserById = async (req, res) => {
 };
 
 controllers.createUser = async (req, res) => {
-  const { email, password_hash, nome_user } = req.body;
+  const { email, password_hash, nome_user, Idade, roleid } = req.body;
   try {
-    const newUser = await USER.create({ email, password_hash, nome_user });
+    const newUser = await USER.create({ email, password_hash, nome_user, Idade, roleid });
     res.status(201).json(newUser);
   } catch (error) {
     console.error('Error creating user:', error);

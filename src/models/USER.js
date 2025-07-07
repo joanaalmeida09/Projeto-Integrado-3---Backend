@@ -26,6 +26,10 @@ module.exports = function(sequelize, DataTypes) {
     nome_user: {
       type: DataTypes.STRING(255),
       allowNull: false
+    },
+    Idade: {
+      type: DataTypes.INTEGER,
+      allowNull: true
     }
   }, {
     sequelize,
