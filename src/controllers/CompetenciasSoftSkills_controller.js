@@ -1,76 +1,72 @@
-const { competencias_soft_skills} = require('../models'); // Destructure correctly — Sequelize model name is lowercase
-const controllers = {};
+const { competencias_soft_skills } = require('../models');
 
-controllers.getAllCss = async (req, res) => {
-    try {
-        const competenciasSoftSkills = await competencias_soft_skills.findAll();
-        res.json(competenciasSoftSkills);
-    } catch (error) {
-        console.error('Error fetching competencias soft skills:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-}
+const controller = {};
 
-controllers.getCss = async (req, res) => {
-    const { id_competencia_skill } = req.params;
-    try {
-        const competenciasSoftSkills = await competencias_soft_skills.findByPk(id_competencia_skill);
-        if (!competenciasSoftSkills) {
-            return res.status(404).json({ error: 'Competencias soft skills not found' });
-        }
-        res.json(competenciasSoftSkills);
-    } catch (error) {
-        console.error('Error fetching competencias soft skills:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-}
+controller.getAllCss = async (req, res) => {
+  try {
+    const lista = await competencias_soft_skills.findAll();
+    res.status(200).json(lista);
+  } catch (error) {
+    console.error("Erro ao buscar competências:", error);
+    res.status(500).json({ message: "Erro interno" });
+  }
+};
 
-controllers.createCss = async (req, res) => {
-    const { COMPETENCIA_SKILL, NOME_COMPETENCIA_SKILL, DESC_COMPETENCIA_SKILL } = req.body;
-    try {
-        const newCompetenciaSoftSkill = await competencias_soft_skills.create({
-            COMPETENCIA_SKILL,
-            NOME_COMPETENCIA_SKILL,
-            DESC_COMPETENCIA_SKILL
-        });
-        res.status(201).json(newCompetenciaSoftSkill);
-    } catch (error) {
-        console.error('Error creating competencias soft skills:', error);
-        res.status(500).json({ error: 'Internal server error' });
+controller.getCss = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const css = await competencias_soft_skills.findByPk(id);
+    if (css) {
+      res.status(200).json(css);
+    } else {
+      res.status(404).json({ message: "Competência não encontrada" });
     }
-}
+  } catch (error) {
+    console.error("Erro ao buscar competência:", error);
+    res.status(500).json({ message: "Erro interno" });
+  }
+};
 
-controllers.updateCss = async (req, res) => {
-    const { id_competencia_skill } = req.params;
-    const { COMPETENCIA_SKILL, NOME_COMPETENCIA_SKILL, DESC_COMPETENCIA_SKILL } = req.body;
-    try {
-        const competenciasSoftSkills = await competencias_soft_skills.findByPk(id_competencia_skill);
-        if (!competenciasSoftSkills) {
-            return res.status(404).json({ error: 'Competencias soft skills not found' });
-        }
-        competenciasSoftSkills.COMPETENCIA_SKILL = COMPETENCIA_SKILL;
-        competenciasSoftSkills.NOME_COMPETENCIA_SKILL = NOME_COMPETENCIA_SKILL;
-        competenciasSoftSkills.DESC_COMPETENCIA_SKILL = DESC_COMPETENCIA_SKILL;
-        await competenciasSoftSkills.save();
-        res.json(competenciasSoftSkills);
-    } catch (error) {
-        console.error('Error updating competencias soft skills:', error);
-        res.status(500).json({ error: 'Internal server error' });
-    }
-}
+controller.createCss = async (req, res) => {
+  try {
+    const nova = await competencias_soft_skills.create(req.body);
+    res.status(201).json(nova);
+  } catch (error) {
+    console.error("Erro ao criar competência:", error);
+    res.status(500).json({ message: "Erro interno" });
+  }
+};
 
-controllers.deleteCss = async (req, res) => {
-    const { id_competencia_skill } = req.params;
-    try {
-        const competenciasSoftSkills = await competencias_soft_skills.findByPk(id_competencia_skill);
-        if (!competenciasSoftSkills) {
-            return res.status(404).json({ error: 'Competencias soft skills not found' });
-        }
-        await competenciasSoftSkills.destroy();
-        res.status(204).send();
-    } catch (error) {
-        console.error('Error deleting competencias soft skills:', error);
-        res.status(500).json({ error: 'Internal server error' });
+controller.updateCss = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const css = await competencias_soft_skills.findByPk(id);
+    if (css) {
+      await css.update(req.body);
+      res.status(200).json(css);
+    } else {
+      res.status(404).json({ message: "Competência não encontrada" });
     }
-}
-module.exports = controllers;
+  } catch (error) {
+    console.error("Erro ao atualizar competência:", error);
+    res.status(500).json({ message: "Erro interno" });
+  }
+};
+
+controller.deleteCss = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const css = await competencias_soft_skills.findByPk(id);
+    if (css) {
+      await css.destroy();
+      res.status(204).send();
+    } else {
+      res.status(404).json({ message: "Competência não encontrada" });
+    }
+  } catch (error) {
+    console.error("Erro ao apagar competência:", error);
+    res.status(500).json({ message: "Erro interno" });
+  }
+};
+
+module.exports = controller;
