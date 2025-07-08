@@ -78,16 +78,22 @@ controllers.deleteUser = async (req, res) => {
 };
 
 controllers.login = async (req, res) => {
-  const { email, password_hash } = req.body;
+  // Sanear os dados recebidos
+  const email = req.body.email?.trim().toLowerCase();
+  const password_hash = req.body.password_hash?.trim();
 
   try {
     const user = await USER.findOne({
-      where: { email: email, password_hash: password_hash }
+      where: {
+        email,
+        password_hash
+      }
     });
 
     if (user) {
       res.status(200).send(user);
     } else {
+      console.warn('Login falhou: Utilizador não encontrado com email e password fornecidos');
       res.status(404).json({ message: 'User not found' });
     }
   } catch (error) {
@@ -95,5 +101,6 @@ controllers.login = async (req, res) => {
     res.status(500).json({ message: 'Internal Server Error' });
   }
 };
+
 
 module.exports = controllers;
