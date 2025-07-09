@@ -64,12 +64,6 @@ module.exports = function (sequelize, DataTypes) {
       type: DataTypes.BOOLEAN,
       allowNull: false
     },
-
-    // ✅ Estes três campos novos estão aqui corretamente
-    perfil_candidato: {
-      type: DataTypes.STRING(500),
-      allowNull: true
-    },
     prazo_candidatura: {
       type: DataTypes.DATE,
       allowNull: true
@@ -77,55 +71,52 @@ module.exports = function (sequelize, DataTypes) {
     id_departamento: {
       type: DataTypes.INTEGER,
       allowNull: true
+    },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    competencias_tecnicas: {
+      type: DataTypes.STRING(500),
+      allowNull: true
     }
-
   }, {
     sequelize,
     tableName: 'proposta',
     schema: 'public',
     timestamps: false,
     indexes: [
-      {
-        name: "aluno_proposta_fk",
-        fields: [{ name: "use_user_id" }]
-      },
-      {
-        name: "pk_proposta",
-        unique: true,
-        fields: [{ name: "id_proposta" }]
-      },
-      {
-        name: "proposta_pk",
-        unique: true,
-        fields: [{ name: "id_proposta" }]
-      },
-      {
-        name: "proposta_tipocontrato_fk",
-        fields: [{ name: "id_tipocontrato" }]
-      },
-      {
-        name: "proposta_tipoproposta_fk",
-        fields: [{ name: "id_tipoproposta" }]
-      },
-      {
-        name: "validarproposta_fk",
-        fields: [{ name: "user_id" }]
-      }
+      { name: "aluno_proposta_fk", fields: [{ name: "use_user_id" }] },
+      { name: "pk_proposta", unique: true, fields: [{ name: "id_proposta" }] },
+      { name: "proposta_pk", unique: true, fields: [{ name: "id_proposta" }] },
+      { name: "proposta_tipocontrato_fk", fields: [{ name: "id_tipocontrato" }] },
+      { name: "proposta_tipoproposta_fk", fields: [{ name: "id_tipoproposta" }] },
+      { name: "validarproposta_fk", fields: [{ name: "user_id" }] }
     ]
   });
 
-  // Associações
-  Proposta.associate = (models) => {
+  // ✅ Associações definidas depois
+  Proposta.associate = function (models) {
     Proposta.belongsToMany(models.competencias_soft_skills, {
       through: 'proposta_competencias',
+      as: 'softskills',
       foreignKey: 'id_proposta',
-      otherKey: 'id_competencia_skill',
-      as: 'competencias'
+      otherKey: 'id_competencia_skill'
     });
 
     Proposta.belongsTo(models.USER, {
       foreignKey: 'user_id',
       as: 'criador'
+    });
+
+    Proposta.belongsTo(models.USER, {
+      foreignKey: 'use_user_id',
+      as: 'aluno'
+    });
+
+    Proposta.belongsTo(models.departamentos, {
+      foreignKey: 'id_departamento',
+      as: 'departamento'
     });
   };
 

@@ -1,111 +1,147 @@
-const { proposta, competencias_soft_skills, USER } = require('../models'); // importa os modelos corretamente
+const Sequelize = require('sequelize');
 
-const controllers = {};
+module.exports = function (sequelize, DataTypes) {
+  const Proposta = sequelize.define('proposta', {
+    id_proposta: {
+      autoIncrement: true,
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      primaryKey: true
+    },
+    user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'USER',
+        key: 'user_id'
+      }
+    },
+    use_user_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'USER',
+        key: 'user_id'
+      }
+    },
+    id_tipoproposta: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'tipoproposta',
+        key: 'id_tipoproposta'
+      }
+    },
+    id_tipocontrato: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'tipocontrato',
+        key: 'id_tipocontrato'
+      }
+    },
+    titulo: {
+      type: DataTypes.STRING(255),
+      allowNull: false
+    },
+    localtrabalho: {
+      type: DataTypes.STRING(100),
+      allowNull: false
+    },
+    descricao: {
+      type: DataTypes.STRING(500),
+      allowNull: false
+    },
+    contactoentrevista: {
+      type: DataTypes.STRING(100),
+      allowNull: false
+    },
+    photo_path: {
+      type: DataTypes.STRING(300),
+      allowNull: true
+    },
+    validada: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false
+    },
+    prazo_candidatura: {
+      type: DataTypes.DATE,
+      allowNull: true
+    },
+    id_departamento: {
+      type: DataTypes.INTEGER,
+      allowNull: true
+    },
+    email: {
+      type: DataTypes.STRING(255),
+      allowNull: true
+    },
+    competencias_tecnicas: {
+      type: DataTypes.STRING(500),
+      allowNull: true
+    }
+  }, {
+    sequelize,
+    tableName: 'proposta',
+    schema: 'public',
+    timestamps: false,
+    indexes: [
+      {
+        name: "aluno_proposta_fk",
+        fields: [{ name: "use_user_id" }]
+      },
+      {
+        name: "pk_proposta",
+        unique: true,
+        fields: [{ name: "id_proposta" }]
+      },
+      {
+        name: "proposta_pk",
+        unique: true,
+        fields: [{ name: "id_proposta" }]
+      },
+      {
+        name: "proposta_tipocontrato_fk",
+        fields: [{ name: "id_tipocontrato" }]
+      },
+      {
+        name: "proposta_tipoproposta_fk",
+        fields: [{ name: "id_tipoproposta" }]
+      },
+      {
+        name: "validarproposta_fk",
+        fields: [{ name: "user_id" }]
+      }
+    ]
+  });
 
-controllers.getAllPropostas = async (req, res) => {
-  try {
-    const propostas = await proposta.findAll();
-    res.status(200).json(propostas);
-  } catch (error) {
-    console.error('Error fetching propostas:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-};
-
-controllers.getPropostaById = async (req, res) => {
-  const id_proposta = req.params.id;
-
-  try {
-    const proposta2 = await proposta.findByPk(id_proposta, {
-      include: [
-        {
-          model: competencias_soft_skills,
-          as: 'competencias'
-        },
-        {
-          model: USER,
-          as: 'criador', // vamos definir isso no associate abaixo
-          attributes: ['email']
-        }
-      ]
+  // ✅ Associações definidas dentro de .associate
+  Proposta.associate = function(models) {
+    Proposta.belongsToMany(models.competencias_soft_skills, {
+      through: 'proposta_competencias',
+      as: 'competencias',
+      foreignKey: 'id_proposta',
+      otherKey: 'id_competencia_skill'
     });
 
-    if (proposta2) {
-      res.status(200).json(proposta2);
-    } else {
-      res.status(404).json({ message: 'Proposta not found' });
-    }
-  } catch (error) {
-    console.error('Error fetching proposta:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-};
-
-controllers.createProposta = async (req, res) => {
-  const { USER_ID, USE_USER_ID, ID_TIPOPROPOSTA, ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA, PHOTO_PATH } = req.body;
-  try {
-    const newProposta = await proposta.create({
-      id_proposta: null,
-      user_id: USER_ID,
-      use_user_id: USE_USER_ID,
-      id_tipoproposta: ID_TIPOPROPOSTA,
-      id_tipocontrato: ID_TIPOCONTRATO,
-      titulo: TITULO,
-      localtrabalho: LOCALTRABALHO,
-      descricao: DESCRICAO,
-      contactoentrevista: CONTACTOENTREVISTA,
-      validada: VALIDADA,
-      photo_path: PHOTO_PATH
+    Proposta.belongsTo(models.USER, {
+      foreignKey: 'user_id',
+      as: 'criador'
     });
-    res.status(201).json(newProposta);
-  } catch (error) {
-    console.error('Error creating proposta:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-};
 
-controllers.updateProposta = async (req, res) => {
-  const id_proposta = req.params.id;
-  const { USER_ID, ID_GESTOR_ADMIN, ID_EMPRESA, ID_TIPOPROPOSTA, ID_TIPOCONTRATO, TITULO, LOCALTRABALHO, DESCRICAO, CONTACTOENTREVISTA, VALIDADA } = req.body;
-  try {
-    const proposta2 = await proposta.findByPk(id_proposta);
-    if (proposta2) {
-      await proposta2.update({
-        USER_ID,
-        ID_GESTOR_ADMIN,
-        ID_EMPRESA,
-        ID_TIPOPROPOSTA,
-        ID_TIPOCONTRATO,
-        TITULO,
-        LOCALTRABALHO,
-        DESCRICAO,
-        CONTACTOENTREVISTA,
-        VALIDADA
-      });
-      res.status(200).json(proposta2);
-    } else {
-      res.status(404).json({ message: 'Proposta not found' });
-    }
-  } catch (error) {
-    console.error('Error updating proposta:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-};
+    Proposta.belongsTo(models.departamentos, {
+      foreignKey: 'id_departamento',
+      as: 'departamento'
+    });
 
-controllers.deleteProposta = async (req, res) => {
-  const id_proposta = req.params.id;
-  try {
-    const propostaD = await proposta.findByPk(id_proposta);
-    if (propostaD) {
-      await propostaD.destroy();
-      res.status(204).send();
-    } else {
-      res.status(404).json({ message: 'Proposta not found' });
-    }
-  } catch (error) {
-    console.error('Error deleting proposta:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
-  }
-};
+    // Se quiseres também associar o aluno
+    Proposta.belongsTo(models.USER, {
+      foreignKey: 'use_user_id',
+      as: 'aluno'
+    });
 
-module.exports = controllers;
+    // Poderias adicionar tipoproposta e tipocontrato se quiseres expandir
+  };
+
+  return Proposta;
+};

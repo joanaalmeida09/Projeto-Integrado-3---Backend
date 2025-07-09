@@ -4,7 +4,7 @@ const path = require('path');
 const app = express();
 require('dotenv').config();
 
-//Upload Route
+// Upload Route
 const uploadRoute = require('./routes/upload_route');
 
 // Actual Routes
@@ -18,7 +18,7 @@ const competenciasSoftSkillsRoute = require('./routes/competencias_soft_skills_r
 const cursosRoute = require('./routes/cursos_route');
 const notificacaesRoute = require('./routes/notificacoes_route');
 const propostasRoute = require('./routes/proposta_route');
-const  propostaCompetenciasRoute = require('./routes/proposta_competencias_route'); 
+const propostaCompetenciasRoute = require('./routes/proposta_competencias_route'); 
 const remocao_estudanteRoute = require('./routes/remocao_estudante_route');
 const roleRoutes = require('./routes/role_route');
 const tipo_contrato = require('./routes/tipo_contrato_route');
@@ -39,10 +39,10 @@ const propostasFavoritasRoute = require('./routes/propostas_favoritas_route');
 
 
 
+// ✅ Nova rota dos departamentos
+const departamentoRoute = require('./routes/departamento_route');
 
 app.set('port', process.env.PORT || 8000);
-
-
 
 app.use(cors()); 
 app.use((req, res, next) => {
@@ -51,7 +51,6 @@ app.use((req, res, next) => {
     res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
     next();
 });
-
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -79,26 +78,7 @@ app.use('/anos_curso', anosCursoRoute);
 app.use('/favoritos', propostasFavoritasRoute);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+app.use('/departamentos', departamentoRoute);
 
 app.listen(app.get('port'), () => {
     console.log("Server started on port " + app.get('port'));

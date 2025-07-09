@@ -17,6 +17,7 @@ var _roles = require("./roles");
 var _tipocontrato = require("./tipocontrato");
 var _tipoproposta = require("./tipoproposta");
 var _propostas_favoritas = require("./propostas_favoritas");
+var _departamentos = require("./departamentos");
 
 function initModels(sequelize) {
   const USER = _USER(sequelize, DataTypes);
@@ -37,23 +38,23 @@ function initModels(sequelize) {
   const tipocontrato = _tipocontrato(sequelize, DataTypes);
   const tipoproposta = _tipoproposta(sequelize, DataTypes);
   const propostas_favoritas = _propostas_favoritas(sequelize, DataTypes);
-
+  const departamentos = _departamentos(sequelize, DataTypes);
 
   // Many-to-Many
   USER.belongsToMany(areas_interesse, { as: 'interesses', through: aluno_areasinteresse, foreignKey: "user_id", otherKey: "id_areainteresse" });
-  areas_interesse.belongsToMany(USER, { as: 'usuarios', through: aluno_areasinteresse, foreignKey: "id_areainteresse", otherKey: "user_id" });
+  areas_interesse.belongsToMany(USER, { as: 'usuarios_interesses', through: aluno_areasinteresse, foreignKey: "id_areainteresse", otherKey: "user_id" });
 
   USER.belongsToMany(competencias_soft_skills, { as: 'competencias', through: aluno_competencias, foreignKey: "user_id", otherKey: "id_competencia_skill" });
-  competencias_soft_skills.belongsToMany(USER, { as: 'usuarios', through: aluno_competencias, foreignKey: "id_competencia_skill", otherKey: "user_id" });
+  competencias_soft_skills.belongsToMany(USER, { as: 'usuarios_competencias', through: aluno_competencias, foreignKey: "id_competencia_skill", otherKey: "user_id" });
 
   USER.belongsToMany(cursos, { as: 'cursos', through: aluno_cursos, foreignKey: "user_id", otherKey: "id_curso" });
-  cursos.belongsToMany(USER, { as: 'alunos', through: aluno_cursos, foreignKey: "id_curso", otherKey: "user_id" });
+  cursos.belongsToMany(USER, { as: 'alunos_curso', through: aluno_cursos, foreignKey: "id_curso", otherKey: "user_id" });
 
   cursos.belongsToMany(anos_curso, { as: 'anos', through: cursos_anos, foreignKey: "id_curso", otherKey: "id_anos" });
-  anos_curso.belongsToMany(cursos, { as: 'cursos', through: cursos_anos, foreignKey: "id_anos", otherKey: "id_curso" });
+  anos_curso.belongsToMany(cursos, { as: 'cursos_ano', through: cursos_anos, foreignKey: "id_anos", otherKey: "id_curso" });
 
   proposta.belongsToMany(competencias_soft_skills, { as: 'competencias', through: proposta_competencias, foreignKey: "id_proposta", otherKey: "id_competencia_skill" });
-  competencias_soft_skills.belongsToMany(proposta, { as: 'propostas', through: proposta_competencias, foreignKey: "id_competencia_skill", otherKey: "id_proposta" });
+  competencias_soft_skills.belongsToMany(proposta, { as: 'propostas_softskills', through: proposta_competencias, foreignKey: "id_competencia_skill", otherKey: "id_proposta" });
 
   // One-to-Many / BelongsTo
   aluno_areasinteresse.belongsTo(USER, { as: "user", foreignKey: "user_id" });
@@ -111,10 +112,10 @@ function initModels(sequelize) {
   roles.hasMany(USER, { as: "usuarios", foreignKey: "roleid" });
 
   proposta.belongsTo(tipocontrato, { as: "tipocontrato", foreignKey: "id_tipocontrato" });
-  tipocontrato.hasMany(proposta, { as: "propostas", foreignKey: "id_tipocontrato" });
+  tipocontrato.hasMany(proposta, { as: "propostas_tipocontrato", foreignKey: "id_tipocontrato" });
 
   proposta.belongsTo(tipoproposta, { as: "tipoproposta", foreignKey: "id_tipoproposta" });
-  tipoproposta.hasMany(proposta, { as: "propostas", foreignKey: "id_tipoproposta" });
+  tipoproposta.hasMany(proposta, { as: "propostas_tipoproposta", foreignKey: "id_tipoproposta" });
 
   propostas_favoritas.belongsTo(proposta, { as: "proposta", foreignKey: "id_proposta" });
   propostas_favoritas.belongsTo(USER, { as: "aluno", foreignKey: "use_user_id" });
@@ -122,6 +123,8 @@ function initModels(sequelize) {
   proposta.hasMany(propostas_favoritas, { as: "favoritos", foreignKey: "id_proposta" });
   USER.hasMany(propostas_favoritas, { as: "meus_favoritos", foreignKey: "use_user_id" });
 
+  proposta.belongsTo(departamentos, { as: "departamento", foreignKey: "id_departamento" });
+  departamentos.hasMany(proposta, { as: "propostas_departamento", foreignKey: "id_departamento" });
 
   return {
     USER,
@@ -142,6 +145,7 @@ function initModels(sequelize) {
     tipocontrato,
     tipoproposta,
     propostas_favoritas,
+    departamentos
   };
 }
 

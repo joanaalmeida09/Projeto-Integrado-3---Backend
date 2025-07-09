@@ -1,6 +1,7 @@
 const Sequelize = require('sequelize');
+
 module.exports = function(sequelize, DataTypes) {
-  return sequelize.define('competencias_soft_skills', {
+  const CompetenciasSoftSkills = sequelize.define('competencias_soft_skills', {
     id_competencia_skill: {
       autoIncrement: true,
       type: DataTypes.INTEGER,
@@ -28,17 +29,25 @@ module.exports = function(sequelize, DataTypes) {
       {
         name: "competencias_soft_skills_pk",
         unique: true,
-        fields: [
-          { name: "id_competencia_skill" },
-        ]
+        fields: [{ name: "id_competencia_skill" }]
       },
       {
         name: "pk_competencias_soft_skills",
         unique: true,
-        fields: [
-          { name: "id_competencia_skill" },
-        ]
-      },
+        fields: [{ name: "id_competencia_skill" }]
+      }
     ]
   });
+
+  // ✅ Associação Many-to-Many com alias ÚNICO
+  CompetenciasSoftSkills.associate = function(models) {
+    CompetenciasSoftSkills.belongsToMany(models.proposta, {
+      through: 'proposta_competencias',
+      as: 'propostas_softskills', // <--- ALTERADO AQUI!
+      foreignKey: 'id_competencia_skill',
+      otherKey: 'id_proposta'
+    });
+  };
+
+  return CompetenciasSoftSkills;
 };
