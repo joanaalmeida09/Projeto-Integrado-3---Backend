@@ -25,6 +25,7 @@ const tipo_contrato = require('./routes/tipo_contrato_route');
 const tipo_proposta = require('./routes/tipo_proposta_route');
 const userRoute = require('./routes/user_route'); 
 const anosCursoRoute = require('./routes/anos_curso_route'); 
+const propostasFavoritasRoute = require('./routes/propostas_favoritas_route');
 
 
 
@@ -75,6 +76,7 @@ app.use('/tipo_contrato', tipo_contrato);
 app.use('/tipo_proposta', tipo_proposta);
 app.use('/users', userRoute);
 app.use('/anos_curso', anosCursoRoute);
+app.use('/favoritos', propostasFavoritasRoute);
 
 
 
