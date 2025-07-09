@@ -21,6 +21,7 @@ controllers.getAllPropostas = async (req, res) => {
       id_tipocontrato: p.id_tipocontrato,
       localtrabalho: p.localtrabalho,
       prazo_candidatura: p.prazo_candidatura,
+      validada: p.validada,
       competencias_tecnicas: p.competencias_tecnicas,
       contactoentrevista: p.contactoentrevista,
       email: p.email,
