@@ -43,13 +43,25 @@ controllers.createUser = async (req, res) => {
 
 controllers.updateUser = async (req, res) => {
   const userId = req.params.id;
-  const { email, password_hash, nome_user } = req.body;
+  const { email, password_hash, nome_user, Idade } = req.body;
+  
   try {
     const user = await USER.findByPk(userId);
     if (user) {
-      user.email = email;
-      user.password_hash = password_hash;
-      user.nome_user = nome_user;
+      // Only update fields that are provided (not null/undefined)
+      if (email !== undefined && email !== null) {
+        user.email = email;
+      }
+      if (password_hash !== undefined && password_hash !== null) {
+        user.password_hash = password_hash;
+      }
+      if (nome_user !== undefined && nome_user !== null) {
+        user.nome_user = nome_user;
+      }
+      if (Idade !== undefined && Idade !== null) {
+        user.Idade = Idade;
+      }
+      
       await user.save();
       res.status(200).json(user);
     } else {

@@ -100,10 +100,7 @@ controllers.deleteCurso_Aluno = async (req, res) => {
   try {
     const deletedCount = await aluno_cursos.destroy({
       where: {
-        [aluno_cursos.sequelize.Op.or]: [
-          { ID_CURSO: id },
-          { ID_ANOS: id }
-        ]
+        user_id: id
       }
     });
 
