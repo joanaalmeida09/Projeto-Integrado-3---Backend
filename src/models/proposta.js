@@ -95,30 +95,7 @@ module.exports = function (sequelize, DataTypes) {
     ]
   });
 
-  // ✅ Associações definidas depois
-  Proposta.associate = function (models) {
-    Proposta.belongsToMany(models.competencias_soft_skills, {
-      through: 'proposta_competencias',
-      as: 'softskills',
-      foreignKey: 'id_proposta',
-      otherKey: 'id_competencia_skill'
-    });
-
-    Proposta.belongsTo(models.USER, {
-      foreignKey: 'user_id',
-      as: 'criador'
-    });
-
-    Proposta.belongsTo(models.USER, {
-      foreignKey: 'use_user_id',
-      as: 'aluno'
-    });
-
-    Proposta.belongsTo(models.departamentos, {
-      foreignKey: 'id_departamento',
-      as: 'departamento'
-    });
-  };
+  
 
   return Proposta;
 };

@@ -4,7 +4,8 @@ module.exports = function(sequelize, DataTypes) {
     id_remocao: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      primaryKey: true
+      primaryKey: true,
+      autoIncrement: true
     },
     user_id: {
       type: DataTypes.INTEGER,
@@ -16,7 +17,7 @@ module.exports = function(sequelize, DataTypes) {
     },
     use_user_id: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
       references: {
         model: 'USER',
         key: 'user_id'

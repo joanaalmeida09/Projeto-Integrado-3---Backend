@@ -39,15 +39,5 @@ module.exports = function(sequelize, DataTypes) {
     ]
   });
 
-  // ✅ Associação Many-to-Many com alias ÚNICO
-  CompetenciasSoftSkills.associate = function(models) {
-    CompetenciasSoftSkills.belongsToMany(models.proposta, {
-      through: 'proposta_competencias',
-      as: 'propostas_softskills', // <--- ALTERADO AQUI!
-      foreignKey: 'id_competencia_skill',
-      otherKey: 'id_proposta'
-    });
-  };
-
   return CompetenciasSoftSkills;
 };

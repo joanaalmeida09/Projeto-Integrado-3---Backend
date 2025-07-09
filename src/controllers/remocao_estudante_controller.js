@@ -31,14 +31,12 @@ controllers.getRemocaoById = async (req, res) => {
 
 // POST: Criar nova remoção
 controllers.createRemocao = async (req, res) => {
-  const { ADM_USER_ID, ID_GESTOR_ADMIN, USER_ID, ID_ALUNO, VALIDACAO_REMOCAO } = req.body;
+  const { USER_ID, VALIDACAO_REMOCAO } = req.body;
   try {
     const novaRemocao = await remocao_estudante.create({
-      ADM_USER_ID,
-      ID_GESTOR_ADMIN,
-      USER_ID,
-      ID_ALUNO,
-      VALIDACAO_REMOCAO
+      user_id: USER_ID,
+      use_user_id: null,
+      validacao_remocao: VALIDACAO_REMOCAO
     });
     res.status(201).json(novaRemocao);
   } catch (error) {
@@ -46,6 +44,7 @@ controllers.createRemocao = async (req, res) => {
     res.status(500).json({ message: 'Erro interno no servidor' });
   }
 };
+
 
 // PUT: Atualizar remoção por ID_REMOCAO
 controllers.updateRemocao = async (req, res) => {

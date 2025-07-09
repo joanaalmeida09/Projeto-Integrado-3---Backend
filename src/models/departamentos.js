@@ -14,12 +14,7 @@ module.exports = (sequelize, DataTypes) => {
     timestamps: false
   });
 
-  Departamento.associate = (models) => {
-    Departamento.hasMany(models.proposta, {
-      foreignKey: 'id_departamento',
-      as: 'propostas'
-    });
-  };
+  
 
   return Departamento;
 };

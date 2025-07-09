@@ -27,17 +27,7 @@ module.exports = (sequelize, DataTypes) => {
     timestamps: false
   });
 
-  PropostasFavoritas.associate = (models) => {
-    PropostasFavoritas.belongsTo(models.USER, {
-      foreignKey: 'use_user_id',
-      as: 'aluno'
-    });
-
-    PropostasFavoritas.belongsTo(models.proposta, {
-      foreignKey: 'id_proposta',
-      as: 'proposta'
-    });
-  };
+  
 
   return PropostasFavoritas;
 };
