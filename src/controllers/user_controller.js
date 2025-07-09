@@ -79,7 +79,7 @@ controllers.deleteUser = async (req, res) => {
 
 controllers.login = async (req, res) => {
   // Sanear os dados recebidos
-  const email = req.body.email?.trim().toLowerCase();
+  const email = req.body.email?.trim();
   const password_hash = req.body.password_hash?.trim();
 
   try {
@@ -89,6 +89,9 @@ controllers.login = async (req, res) => {
         password_hash
       }
     });
+
+    console.log('Tentativa de login:', { email, password_hash });
+    console.log('Utilizador encontrado:', user);
 
     if (user) {
       res.status(200).send(user);
