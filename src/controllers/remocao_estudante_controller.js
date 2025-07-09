@@ -31,11 +31,12 @@ controllers.getRemocaoById = async (req, res) => {
 
 // POST: Criar nova remoção
 controllers.createRemocao = async (req, res) => {
-  const { USER_ID, VALIDACAO_REMOCAO } = req.body;
+  const {USER_ID, VALIDACAO_REMOCAO } = req.body;
   try {
     const novaRemocao = await remocao_estudante.create({
+      id_remocao: null,
       user_id: USER_ID,
-      use_user_id: null,
+      use_user_id: 1,
       validacao_remocao: VALIDACAO_REMOCAO
     });
     res.status(201).json(novaRemocao);
