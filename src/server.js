@@ -24,6 +24,7 @@ const roleRoutes = require('./routes/role_route');
 const tipo_contrato = require('./routes/tipo_contrato_route');
 const tipo_proposta = require('./routes/tipo_proposta_route');
 const userRoute = require('./routes/user_route'); 
+<<<<<<< Updated upstream
 const anosCursoRoute = require('./routes/anos_curso_route'); 
 const propostasFavoritasRoute = require('./routes/propostas_favoritas_route');
 
@@ -38,6 +39,9 @@ const propostasFavoritasRoute = require('./routes/propostas_favoritas_route');
 
 
 
+=======
+const anosCursoRoute = require('./routes/anos_curso_route');
+>>>>>>> Stashed changes
 
 // ✅ Nova rota dos departamentos
 const departamentoRoute = require('./routes/departamento_route');
