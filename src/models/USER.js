@@ -30,15 +30,7 @@ module.exports = function(sequelize, DataTypes) {
     Idade: {
       type: DataTypes.INTEGER,
       allowNull: true
-    },
-    Contacto: {
-      type: DataTypes.STRING(20),
-      allowNull: true
-    },
-    profile_pic: {
-      type: DataTypes.STRING(300),
-      allowNull: true
-    },
+    }
   }, {
     sequelize,
     tableName: 'USER',
