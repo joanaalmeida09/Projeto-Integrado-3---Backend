@@ -1,8 +1,47 @@
-const { proposta, competencias_soft_skills, USER } = require('../models'); // importa os modelos corretamente
-
+const { proposta, competencias_soft_skills, departamentos, tipocontrato } = require('../models');
 const controllers = {};
 
-// Obter todas as propostas
+// ✅ GET proposta por ID (com os campos visíveis no frontend)
+controllers.getPropostaById = async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const propostaEncontrada = await proposta.findByPk(id, {
+      include: [
+        { model: competencias_soft_skills, as: 'competencias' },
+        { model: departamentos, as: 'departamento' },
+        { model: tipocontrato, as: 'tipocontrato' }
+      ]
+    });
+
+    if (!propostaEncontrada) {
+      return res.status(404).json({ message: 'Proposta não encontrada' });
+    }
+
+    res.json({
+      id_proposta: propostaEncontrada.id_proposta,
+      titulo: propostaEncontrada.titulo,
+      descricao: propostaEncontrada.descricao,
+      id_tipocontrato: propostaEncontrada.id_tipocontrato,
+      tipo_contrato: propostaEncontrada.tipocontrato?.tipocontrato || null,
+      localtrabalho: propostaEncontrada.localtrabalho,
+      prazo_candidatura: propostaEncontrada.prazo_candidatura,
+      competencias_tecnicas: propostaEncontrada.competencias_tecnicas,
+      contactoentrevista: propostaEncontrada.contactoentrevista,
+      email: propostaEncontrada.email,
+      photo_path: propostaEncontrada.photo_path,
+      id_departamento: propostaEncontrada.id_departamento,
+      nome_departamento: propostaEncontrada.departamento?.nome_departamento || null,
+      id_softskill: propostaEncontrada.competencias[0]?.id_competencia_skill || null,
+      nome_softskill: propostaEncontrada.competencias[0]?.nome_competencia_skill || null
+    });
+  } catch (error) {
+    console.error("Erro ao buscar proposta:", error);
+    res.status(500).json({ message: 'Erro interno ao buscar proposta' });
+  }
+};
+
+// ✅ GET todas as propostas
 controllers.getAllPropostas = async (req, res) => {
   try {
     const propostas = await proposta.findAll({
@@ -37,49 +76,15 @@ controllers.getAllPropostas = async (req, res) => {
   }
 };
 
-// Obter proposta por ID
-controllers.getPropostaById = async (req, res) => {
-  try {
-    const id = req.params.id;
-
-    const propostaEncontrada = await proposta.findByPk(id, {
-      include: [{
-        model: competencias_soft_skills,
-        as: 'competencias',
-      }]
-    });
-
-    if (!propostaEncontrada) {
-      return res.status(404).json({ message: 'Proposta não encontrada' });
-    }
-
-    res.json({
-      id_proposta: propostaEncontrada.id_proposta,
-      titulo: propostaEncontrada.titulo,
-      descricao: propostaEncontrada.descricao,
-      id_tipocontrato: propostaEncontrada.id_tipocontrato,
-      localtrabalho: propostaEncontrada.localtrabalho,
-      prazo_candidatura: propostaEncontrada.prazo_candidatura,
-      competencias_tecnicas: propostaEncontrada.competencias_tecnicas,
-      contactoentrevista: propostaEncontrada.contactoentrevista,
-      email: propostaEncontrada.email,
-      photo_path: propostaEncontrada.photo_path,
-      id_departamento: propostaEncontrada.id_departamento,
-      id_softskill: propostaEncontrada.competencias[0]?.id_competencia_skill || null
-    });
-  } catch (error) {
-    console.error("Erro ao buscar proposta:", error);
-    res.status(500).json({ message: 'Erro interno ao buscar proposta' });
-  }
-};
-
-// Criar nova proposta
+// ✅ Criar nova proposta
 controllers.createProposta = async (req, res) => {
+  // ⬅️ ADICIONA id_softskill ao destructuring
   const {
     user_id, use_user_id, id_tipoproposta, id_tipocontrato,
     titulo, localtrabalho, descricao, contactoentrevista,
     validada, photo_path, prazo_candidatura,
-    id_departamento, email, competencias_tecnicas
+    id_departamento, email, competencias_tecnicas,
+    id_softskill // <- AQUI
   } = req.body;
 
   try {
@@ -100,6 +105,11 @@ controllers.createProposta = async (req, res) => {
       competencias_tecnicas
     });
 
+    // ✅ Associar softskill à proposta na tabela ponte
+    if (id_softskill) {
+      await novaProposta.setCompetencias([id_softskill]);
+    }
+
     res.status(201).json(novaProposta);
   } catch (error) {
     console.error('Erro ao criar proposta:', error);
@@ -107,14 +117,15 @@ controllers.createProposta = async (req, res) => {
   }
 };
 
-// Atualizar proposta existente
+// ✅ Atualizar proposta existente
 controllers.updateProposta = async (req, res) => {
   const id_proposta = req.params.id;
   const {
     user_id, use_user_id, id_tipoproposta, id_tipocontrato,
     titulo, localtrabalho, descricao, contactoentrevista,
     validada, photo_path, prazo_candidatura,
-    id_departamento, email, competencias_tecnicas
+    id_departamento, email, competencias_tecnicas,
+    id_softskill // <- AQUI
   } = req.body;
 
   try {
@@ -141,6 +152,11 @@ controllers.updateProposta = async (req, res) => {
       competencias_tecnicas
     });
 
+    // ✅ Atualizar softskill associada
+    if (id_softskill) {
+      await propostaExistente.setCompetencias([id_softskill]);
+    }
+
     res.status(200).json(propostaExistente);
   } catch (error) {
     console.error('Erro ao atualizar proposta:', error);
@@ -148,7 +164,7 @@ controllers.updateProposta = async (req, res) => {
   }
 };
 
-// Eliminar proposta
+// ✅ Eliminar proposta
 controllers.deleteProposta = async (req, res) => {
   const id_proposta = req.params.id;
 

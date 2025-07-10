@@ -1,6 +1,6 @@
 const Sequelize = require('sequelize');
 
-module.exports = function(sequelize, DataTypes) {
+module.exports = function (sequelize, DataTypes) {
   const CompetenciasSoftSkills = sequelize.define('competencias_soft_skills', {
     id_competencia_skill: {
       autoIncrement: true,
@@ -38,6 +38,14 @@ module.exports = function(sequelize, DataTypes) {
       }
     ]
   });
+  CompetenciasSoftSkills.associate = (models) => {
+    CompetenciasSoftSkills.belongsToMany(models.proposta, {
+      through: 'proposta_competencias',
+      foreignKey: 'id_competencia_skill',
+      otherKey: 'id_proposta',
+      as: 'propostas'
+    });
+  };
 
   return CompetenciasSoftSkills;
 };
