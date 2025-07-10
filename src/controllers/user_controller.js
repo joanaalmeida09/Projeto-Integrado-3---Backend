@@ -52,7 +52,7 @@ controllers.createUser = async (req, res) => {
 
 controllers.updateUser = async (req, res) => {
   const userId = req.params.id;
-  const { email, password_hash, nome_user, Idade, Contacto } = req.body;
+  const { email, password_hash, nome_user, Idade, Contacto, profile_pic } = req.body;
 
   try {
     const user = await USER.findByPk(userId);
@@ -72,6 +72,9 @@ controllers.updateUser = async (req, res) => {
       }
       if (Contacto !== undefined && Contacto !== null) {
         user.Contacto = Contacto;
+      }
+      if(profile_pic !== undefined && profile_pic !== null) {
+        user.profile_pic = profile_pic;
       }
       await user.save();
       res.status(200).json(user);
