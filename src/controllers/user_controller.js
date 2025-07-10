@@ -31,9 +31,18 @@ controllers.getUserById = async (req, res) => {
 };
 
 controllers.createUser = async (req, res) => {
-  const { email, password_hash, nome_user, Idade, roleid } = req.body;
+  const { email, password_hash, nome_user, Idade, roleid, Contacto } = req.body;
+
   try {
-    const newUser = await USER.create({ email, password_hash, nome_user, Idade, roleid });
+    const newUser = await USER.create({
+      email,
+      password_hash,
+      nome_user,
+      Idade,
+      roleid,
+      Contacto
+    });
+
     res.status(201).json(newUser);
   } catch (error) {
     console.error('Error creating user:', error);
@@ -43,8 +52,8 @@ controllers.createUser = async (req, res) => {
 
 controllers.updateUser = async (req, res) => {
   const userId = req.params.id;
-  const { email, password_hash, nome_user, Idade } = req.body;
-  
+  const { email, password_hash, nome_user, Idade, Contacto } = req.body;
+
   try {
     const user = await USER.findByPk(userId);
     if (user) {
@@ -61,7 +70,9 @@ controllers.updateUser = async (req, res) => {
       if (Idade !== undefined && Idade !== null) {
         user.Idade = Idade;
       }
-      
+      if (Contacto !== undefined && Contacto !== null) {
+        user.Contacto = Contacto;
+      }
       await user.save();
       res.status(200).json(user);
     } else {
