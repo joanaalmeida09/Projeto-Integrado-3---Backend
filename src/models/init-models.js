@@ -18,6 +18,7 @@ var _tipocontrato = require("./tipocontrato");
 var _tipoproposta = require("./tipoproposta");
 var _propostas_favoritas = require("./propostas_favoritas");
 var _departamentos = require("./departamentos");
+var _propostas_ocultas = require("./propostas_ocultas");
 
 function initModels(sequelize) {
   const USER = _USER(sequelize, DataTypes);
@@ -39,6 +40,7 @@ function initModels(sequelize) {
   const tipoproposta = _tipoproposta(sequelize, DataTypes);
   const propostas_favoritas = _propostas_favoritas(sequelize, DataTypes);
   const departamentos = _departamentos(sequelize, DataTypes);
+  const propostas_ocultas = _propostas_ocultas(sequelize, DataTypes);
 
   // Many-to-Many
   USER.belongsToMany(areas_interesse, { as: 'interesses', through: aluno_areasinteresse, foreignKey: "user_id", otherKey: "id_areainteresse" });
@@ -120,6 +122,11 @@ function initModels(sequelize) {
   propostas_favoritas.belongsTo(proposta, { as: "proposta", foreignKey: "id_proposta" });
   propostas_favoritas.belongsTo(USER, { as: "aluno", foreignKey: "use_user_id" });
 
+  propostas_ocultas.belongsTo(USER, { as: "admin", foreignKey: "id_admin" });
+
+  proposta.hasMany(propostas_ocultas, { as: "ocultamentos", foreignKey: "id_proposta" });
+  USER.hasMany(propostas_ocultas, { as: "ocultadas", foreignKey: "id_admin" });
+
   proposta.hasMany(propostas_favoritas, { as: "favoritos", foreignKey: "id_proposta" });
   USER.hasMany(propostas_favoritas, { as: "meus_favoritos", foreignKey: "use_user_id" });
 
@@ -145,7 +152,8 @@ function initModels(sequelize) {
     tipocontrato,
     tipoproposta,
     propostas_favoritas,
-    departamentos
+    departamentos,
+    propostas_ocultas
   };
 }
 
