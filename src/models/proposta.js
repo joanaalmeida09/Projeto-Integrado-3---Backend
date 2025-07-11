@@ -88,14 +88,6 @@ module.exports = function (sequelize, DataTypes) {
         key: 'id_empresa'
       }
     },
-    submetido_por: {
-      type: DataTypes.INTEGER,
-      allowNull: true,
-      references: {
-        model: 'USER',
-        key: 'user_id'
-      }
-    },
   }, {
     sequelize,
     tableName: 'proposta',
