@@ -31,7 +31,7 @@ module.exports = function(sequelize, DataTypes) {
       type: DataTypes.INTEGER,
       allowNull: true
     },
-    Contacto: {
+    contacto: {
       type: DataTypes.STRING(20),
       allowNull: true
     },

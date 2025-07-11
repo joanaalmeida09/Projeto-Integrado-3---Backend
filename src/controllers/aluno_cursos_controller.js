@@ -60,36 +60,31 @@ controllers.createCurso_Aluno = async (req, res) => {
 
 // Update a relationship based on ID and type
 controllers.updateCurso_Aluno = async (req, res) => {
-  const id = req.params.id;
-  const type = req.params.type;
-  const { ID_CURSO, ID_ANOS } = req.body;
+  const { id, type } = req.params;
+  const { id_curso } = req.body;
 
-  if (type !== 'curso' && type !== 'ano') {
-    return res.status(400).json({ message: 'Invalid type parameter. Use "curso" or "ano".' });
+  if (type !== 'user') {
+    return res.status(400).json({ message: 'Invalid type parameter. Use "user".' });
   }
 
   try {
-    let condition = {};
-    let updateFields = {};
-
-    if (type === 'curso') {
-      condition = { ID_CURSO: id };
-      updateFields = { ID_ANOS };
-    } else {
-      condition = { ID_ANOS: id };
-      updateFields = { ID_CURSO };
-    }
-
-    const [updatedCount] = await aluno_cursos.update(updateFields, { where: condition });
+    const [updatedCount] = await aluno_cursos.update(
+      { id_curso },
+      {
+        where: {
+          user_id: id
+        }
+      }
+    );
 
     if (updatedCount > 0) {
-      res.status(200).json({ message: 'Relationship updated successfully' });
+      res.status(200).json({ message: 'Curso do aluno atualizado com sucesso.' });
     } else {
-      res.status(404).json({ message: 'Relationship not found' });
+      res.status(404).json({ message: 'Relação não encontrada.' });
     }
   } catch (error) {
-    console.error('Error updating relationship:', error);
-    res.status(500).json({ message: 'Internal Server Error' });
+    console.error('Erro ao atualizar aluno_curso:', error);
+    res.status(500).json({ message: 'Erro interno do servidor' });
   }
 };
 
