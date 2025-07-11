@@ -85,7 +85,7 @@ controllers.createProposta = async (req, res) => {
     titulo, localtrabalho, descricao, contactoentrevista,
     validada, photo_path, prazo_candidatura,
     id_departamento, email, competencias_tecnicas,
-    id_softskill // <- AQUI
+    id_softskill, id_empresa // <- AQUI
   } = req.body;
 
   try {
@@ -103,7 +103,8 @@ controllers.createProposta = async (req, res) => {
       prazo_candidatura,
       id_departamento,
       email,
-      competencias_tecnicas
+      competencias_tecnicas,
+      id_empresa
     });
 
     // ✅ Associar softskill à proposta na tabela ponte
