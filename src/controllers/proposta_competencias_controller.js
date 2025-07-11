@@ -91,10 +91,10 @@ controllers.deleteCompetencia_Proposta = async (req, res) => {
   try {
     const deletedCount = await proposta_competencias.destroy({
       where: {
-        [Op.or]: [
-          { ID_COMPETENCIA_SKILL: id },
-          { ID_PROPOSTA: id }
-        ]
+        // [Op.or]: [
+          // { ID_COMPETENCIA_SKILL: id },
+          id_proposta: id
+        // ]
       }
     });
 

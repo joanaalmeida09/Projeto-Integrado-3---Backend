@@ -79,6 +79,14 @@ module.exports = function (sequelize, DataTypes) {
     competencias_tecnicas: {
       type: DataTypes.STRING(500),
       allowNull: true
+    },
+    id_empresa: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'empresa',
+        key: 'id_empresa'
+      }
     }
   }, {
     sequelize,

@@ -66,7 +66,8 @@ controllers.getAllPropostas = async (req, res) => {
       email: p.email,
       photo_path: p.photo_path,
       id_departamento: p.id_departamento,
-      id_softskill: p.competencias[0]?.id_competencia_skill || null
+      id_softskill: p.competencias[0]?.id_competencia_skill || null,
+      id_empresa: p.id_empresa,
     }));
 
     res.status(200).json(resultado);
