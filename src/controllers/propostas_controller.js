@@ -69,6 +69,7 @@ controllers.getAllPropostas = async (req, res) => {
       id_departamento: p.id_departamento,
       id_softskill: p.competencias[0]?.id_competencia_skill || null,
       id_empresa: p.id_empresa,
+      submetido_por: p.submetido_por,
     }));
 
     res.status(200).json(resultado);
@@ -86,7 +87,7 @@ controllers.createProposta = async (req, res) => {
     titulo, localtrabalho, descricao, contactoentrevista,
     validada, photo_path, prazo_candidatura,
     id_departamento, email, competencias_tecnicas,
-    id_softskill, id_empresa // <- AQUI
+    id_softskill, id_empresa, submetido_por // <- AQUI
   } = req.body;
 
   try {
@@ -105,7 +106,8 @@ controllers.createProposta = async (req, res) => {
       id_departamento,
       email,
       competencias_tecnicas,
-      id_empresa
+      id_empresa,
+      submetido_por
     });
 
     // ✅ Associar softskill à proposta na tabela ponte
@@ -128,7 +130,7 @@ controllers.updateProposta = async (req, res) => {
     titulo, localtrabalho, descricao, contactoentrevista,
     validada, photo_path, prazo_candidatura,
     id_departamento, email, competencias_tecnicas,
-    id_softskill // <- AQUI
+    id_softskill, id_empresa, submetido_por // <- AQUI
   } = req.body;
 
   try {
@@ -152,7 +154,9 @@ controllers.updateProposta = async (req, res) => {
       prazo_candidatura,
       id_departamento,
       email,
-      competencias_tecnicas
+      competencias_tecnicas,
+      id_empresa,
+      submetido_por
     });
 
     // ✅ Atualizar softskill associada
