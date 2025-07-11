@@ -23,6 +23,7 @@ controllers.getPropostaById = async (req, res) => {
       titulo: propostaEncontrada.titulo,
       descricao: propostaEncontrada.descricao,
       id_tipocontrato: propostaEncontrada.id_tipocontrato,
+      perfil_candidato: propostaEncontrada.departamento?.nome_departamento || null,
       tipo_contrato: propostaEncontrada.tipocontrato?.tipocontrato || null,
       localtrabalho: propostaEncontrada.localtrabalho,
       prazo_candidatura: propostaEncontrada.prazo_candidatura,

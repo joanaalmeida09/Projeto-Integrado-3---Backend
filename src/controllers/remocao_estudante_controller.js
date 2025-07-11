@@ -1,4 +1,4 @@
-const { remocao_estudante} = require('../models');
+const { remocao_estudante } = require('../models');
 
 const controllers = {};
 
@@ -31,21 +31,23 @@ controllers.getRemocaoById = async (req, res) => {
 
 // POST: Criar nova remoção
 controllers.createRemocao = async (req, res) => {
-  const {USER_ID, VALIDACAO_REMOCAO } = req.body;
+  const { USER_ID, VALIDACAO_REMOCAO } = req.body;
+
   try {
+    console.log("Body recebido:", req.body);
+
     const novaRemocao = await remocao_estudante.create({
-      id_remocao: null,
       user_id: USER_ID,
       use_user_id: 1,
       validacao_remocao: VALIDACAO_REMOCAO
     });
+
     res.status(201).json(novaRemocao);
   } catch (error) {
-    console.error('Erro ao criar remoção:', error);
-    res.status(500).json({ message: 'Erro interno no servidor' });
+    console.error("Erro ao criar remoção:", error);
+    res.status(500).json({ message: "Erro interno no servidor" });
   }
 };
-
 
 // PUT: Atualizar remoção por ID_REMOCAO
 controllers.updateRemocao = async (req, res) => {
