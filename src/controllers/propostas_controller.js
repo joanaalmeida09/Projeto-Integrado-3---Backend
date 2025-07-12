@@ -171,29 +171,6 @@ controllers.updateProposta = async (req, res) => {
       await propostaExistente.setCompetencias([id_softskill]);
     }
 
-    // 🔁 Verifica se o campo "validada" é string "true"/"false" e converte
-    const isValidada = validada === true || validada === "true";
-    const isRejeitada = validada === false || validada === "false";
-
-    // ✅ Notificação se for aprovada
-    if (isValidada) {
-      await notificacoes.create({
-        user_id: user_id,
-        titulonotificacao: "Proposta Aprovada",
-        descricao: `A proposta "${titulo}" foi aprovada pelo administrador.`,
-        alvo_notificacao: "empresa"
-      });
-    }
-
-    // ❌ Notificação se for rejeitada
-    if (isRejeitada) {
-      await notificacoes.create({
-        user_id: user_id,
-        titulonotificacao: "Proposta Rejeitada",
-        descricao: `A proposta "${titulo}" foi rejeitada pelo administrador.`,
-        alvo_notificacao: "empresa"
-      });
-    }
 
     res.status(200).json(propostaExistente);
   } catch (error) {
