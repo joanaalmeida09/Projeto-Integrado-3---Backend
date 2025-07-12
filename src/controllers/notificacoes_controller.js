@@ -26,38 +26,46 @@ controllers.getNotificacaoById = async (req, res) => {
         res.status(500).json({ message: 'Internal Server Error' });
     }
 }
+
 controllers.createNotificacao = async (req, res) => {
-    const {USER_ID, ID_GESTOR_ADMIN, TITULONOTIFICACAO, DESCRICAO, ALVO_NOTIFICACAO } = req.body;
+    const { user_id, titulonotificacao, descricao, alvo_notificacao } = req.body;
+
     try {
-        const newNotificacao = await notificacoes.create({ USER_ID, ID_GESTOR_ADMIN, TITULONOTIFICACAO, DESCRICAO, ALVO_NOTIFICACAO });
+        const newNotificacao = await notificacoes.create({
+            user_id,
+            titulonotificacao,
+            descricao,
+            alvo_notificacao
+        });
         res.status(201).json(newNotificacao);
     } catch (error) {
-        console.error('Error creating notificacao:', error);
-        res.status(500).json({ message: 'Internal Server Error' });
+        console.error('Erro ao criar notificação:', error);
+        res.status(500).json({ message: 'Erro interno no servidor' });
     }
-}
+};
 
 controllers.updateNotificacao = async (req, res) => {
     const notificacaoId = req.params.id;
-    const { USER_ID, ID_GESTOR_ADMIN, TITULONOTIFICACAO, DESCRICAO, ALVO_NOTIFICACAO } = req.body;
+    const { user_id, titulonotificacao, descricao, alvo_notificacao } = req.body;
+
     try {
         const notificacao = await notificacoes.findByPk(notificacaoId);
         if (notificacao) {
-            notificacao.USER_ID = USER_ID;
-            notificacao.ID_GESTOR_ADMIN = ID_GESTOR_ADMIN;
-            notificacao.TITULONOTIFICACAO = TITULONOTIFICACAO;
-            notificacao.DESCRICAO = DESCRICAO;
-            notificacao.ALVO_NOTIFICACAO = ALVO_NOTIFICACAO;
+            notificacao.user_id = user_id;
+            notificacao.titulonotificacao = titulonotificacao;
+            notificacao.descricao = descricao;
+            notificacao.alvo_notificacao = alvo_notificacao;
+
             await notificacao.save();
             res.status(200).json(notificacao);
         } else {
-            res.status(404).json({ message: 'Notificacao not found' });
+            res.status(404).json({ message: 'Notificação não encontrada' });
         }
     } catch (error) {
-        console.error('Error updating notificacao:', error);
-        res.status(500).json({ message: 'Internal Server Error' });
+        console.error('Erro ao atualizar notificação:', error);
+        res.status(500).json({ message: 'Erro interno no servidor' });
     }
-}
+};
 
 controllers.deleteNotificacao = async (req, res) => {
     const notificacaoId = req.params.id;
@@ -74,5 +82,21 @@ controllers.deleteNotificacao = async (req, res) => {
         res.status(500).json({ message: 'Internal Server Error' });
     }
 }
+
+controllers.getNotificacoesPorUser = async (req, res) => {
+    const user_id = req.params.user_id;
+
+    try {
+        const lista = await notificacoes.findAll({
+            where: { user_id },
+            order: [['id_notificacao', 'DESC']]
+        });
+
+        res.status(200).json(lista);
+    } catch (err) {
+        console.error('Erro ao buscar notificações:', err);
+        res.status(500).json({ message: 'Erro interno no servidor' });
+    }
+};
 
 module.exports = controllers;

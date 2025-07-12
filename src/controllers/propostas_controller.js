@@ -1,7 +1,14 @@
-const { proposta, competencias_soft_skills, departamentos, tipocontrato } = require('../models');
+const {
+  proposta,
+  competencias_soft_skills,
+  departamentos,
+  tipocontrato,
+  notificacoes
+} = require('../models');
+
 const controllers = {};
 
-// ✅ GET proposta por ID (com os campos visíveis no frontend)
+
 controllers.getPropostaById = async (req, res) => {
   try {
     const id = req.params.id;
@@ -164,6 +171,30 @@ controllers.updateProposta = async (req, res) => {
       await propostaExistente.setCompetencias([id_softskill]);
     }
 
+    // 🔁 Verifica se o campo "validada" é string "true"/"false" e converte
+    const isValidada = validada === true || validada === "true";
+    const isRejeitada = validada === false || validada === "false";
+
+    // ✅ Notificação se for aprovada
+    if (isValidada) {
+      await notificacoes.create({
+        user_id: user_id,
+        titulonotificacao: "Proposta Aprovada",
+        descricao: `A proposta "${titulo}" foi aprovada pelo administrador.`,
+        alvo_notificacao: "empresa"
+      });
+    }
+
+    // ❌ Notificação se for rejeitada
+    if (isRejeitada) {
+      await notificacoes.create({
+        user_id: user_id,
+        titulonotificacao: "Proposta Rejeitada",
+        descricao: `A proposta "${titulo}" foi rejeitada pelo administrador.`,
+        alvo_notificacao: "empresa"
+      });
+    }
+
     res.status(200).json(propostaExistente);
   } catch (error) {
     console.error('Erro ao atualizar proposta:', error);
@@ -187,6 +218,36 @@ controllers.deleteProposta = async (req, res) => {
   } catch (error) {
     console.error('Erro ao eliminar proposta:', error);
     res.status(500).json({ message: 'Erro interno ao eliminar proposta' });
+  }
+};
+
+const aprovarProposta = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // Atualiza a proposta como validada
+    const propostaAprovada = await proposta.findByPk(id);
+    if (!propostaAprovada) return res.status(404).json({ message: 'Proposta não encontrada' });
+
+    propostaAprovada.validada = true;
+    await propostaAprovada.save();
+
+    // Obter o user_id da empresa que criou a proposta
+    const userIdEmpresa = propostaAprovada.user_id;
+
+    // Criar a notificação
+    await notificacoes.create({
+      mensagem: 'A sua proposta foi aprovada pelo administrador.',
+      user_id: userIdEmpresa,
+      lida: false,
+      data: new Date()
+    });
+
+    return res.status(200).json({ message: 'Proposta aprovada e notificação enviada' });
+
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Erro ao aprovar proposta', error });
   }
 };
 

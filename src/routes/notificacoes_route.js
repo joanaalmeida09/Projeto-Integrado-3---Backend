@@ -9,5 +9,7 @@ router.get('/:id', notificacoes_Controller.getNotificacaoById);
 router.post('/', notificacoes_Controller.createNotificacao);
 router.put('/:id', notificacoes_Controller.updateNotificacao);
 router.delete('/:id', notificacoes_Controller.deleteNotificacao);
+router.get('/user/:user_id', notificacoes_Controller.getNotificacoesPorUser);
+
 
 module.exports = router;
