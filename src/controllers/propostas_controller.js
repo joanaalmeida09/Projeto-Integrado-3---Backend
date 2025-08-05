@@ -53,6 +53,7 @@ controllers.getPropostaById = async (req, res) => {
 controllers.getAllPropostas = async (req, res) => {
   try {
     const propostas = await proposta.findAll({
+       where: { is_hidden: false },
       include: [
         {
           model: competencias_soft_skills,
@@ -227,5 +228,48 @@ const aprovarProposta = async (req, res) => {
     return res.status(500).json({ message: 'Erro ao aprovar proposta', error });
   }
 };
+
+// ✅ Ocultar Proposta
+controllers.ocultarProposta = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const p = await proposta.findByPk(id);
+    if (!p) return res.status(404).json({ message: 'Proposta não encontrada' });
+
+    await p.update({ is_hidden: true });
+    res.status(200).json({ message: 'Proposta ocultada com sucesso' });
+  } catch (err) {
+    console.error('Erro ao ocultar proposta:', err);
+    res.status(500).json({ message: 'Erro interno ao ocultar proposta' });
+  }
+};
+
+// ✅ Reativar Proposta
+controllers.reativarProposta = async (req, res) => {
+  const { id } = req.params;
+  try {
+    const p = await proposta.findByPk(id);
+    if (!p) return res.status(404).json({ message: 'Proposta não encontrada' });
+
+    await p.update({ is_hidden: false });
+    res.status(200).json({ message: 'Proposta reativada com sucesso' });
+  } catch (err) {
+    console.error('Erro ao reativar proposta:', err);
+    res.status(500).json({ message: 'Erro interno ao reativar proposta' });
+  }
+};
+
+// ✅ GET todas as propostas (Admin - inclui ocultas e ativas)
+controllers.getAllPropostasAdmin = async (req, res) => {
+  try {
+    const propostas = await proposta.findAll(); // sem filtro is_hidden
+    res.status(200).json(propostas);
+  } catch (error) {
+    console.error('Erro ao buscar todas as propostas:', error);
+    res.status(500).json({ message: 'Erro interno ao buscar propostas' });
+  }
+};
+
+
 
 module.exports = controllers;

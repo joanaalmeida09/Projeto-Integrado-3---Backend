@@ -88,6 +88,11 @@ module.exports = function (sequelize, DataTypes) {
         key: 'id_empresa'
       }
     },
+    is_hidden: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false
+    },
   }, {
     sequelize,
     tableName: 'proposta',

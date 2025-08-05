@@ -30,6 +30,7 @@ const propostasFavoritasRoute = require('./routes/propostas_favoritas_route');
 const departamentoRoute = require('./routes/departamento_route');
 const propostasOcultasRoute = require("./routes/propostas_ocultas_route");
 const propostasDesativadasRoutes = require("./routes/propostasDesativadas");
+const dashboardRoute = require('./routes/dashboard_route');
 
 app.set('port', process.env.PORT || 8000);
 
@@ -67,6 +68,7 @@ app.use('/anos_curso', anosCursoRoute);
 app.use('/favoritos', propostasFavoritasRoute);
 app.use("/propostas-ocultas", propostasOcultasRoute);
 app.use("/propostas-desativadas", propostasDesativadasRoutes);
+app.use('/dashboard', dashboardRoute);
 
 
 
