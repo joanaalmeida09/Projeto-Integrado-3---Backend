@@ -35,10 +35,10 @@ exports.getPropostasPorEmpresa = async (req, res) => {
 
 exports.getStudentsCount = async (req, res) => {
   try {
-    const total = await db.USER.count({ where: { nome_role: 'Aluno' } });
+    const total = await db.USER.count({ where: { roleid: 2 } }); // ✅ Modelo USER + filtro correto
     res.json({ total });
   } catch (err) {
-    console.error("Erro ao buscar número de estudantes:", err);
+    console.error("❌ Erro ao buscar número de estudantes:", err);
     res.status(500).json({ error: "Erro ao buscar número de estudantes" });
   }
 };
