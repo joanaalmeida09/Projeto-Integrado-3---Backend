@@ -21,7 +21,6 @@ var _departamentos = require("./departamentos");
 var _propostas_ocultas = require("./propostas_ocultas");
 var _propostas_desativadas = require("./propostas_desativadas");
 
-
 function initModels(sequelize) {
   const USER = _USER(sequelize, DataTypes);
   const aluno_areasinteresse = _aluno_areasinteresse(sequelize, DataTypes);
@@ -45,19 +44,58 @@ function initModels(sequelize) {
   const propostas_ocultas = _propostas_ocultas(sequelize, DataTypes);
   const propostas_desativadas = _propostas_desativadas(sequelize, DataTypes);
 
+  // ---------- Many-to-Many ----------
+  USER.belongsToMany(areas_interesse, {
+    as: 'interesses',
+    through: aluno_areasinteresse,
+    foreignKey: "user_id",
+    otherKey: "id_areainteresse"
+  });
+  areas_interesse.belongsToMany(USER, {
+    as: 'usuarios_interesses',
+    through: aluno_areasinteresse,
+    foreignKey: "id_areainteresse",
+    otherKey: "user_id"
+  });
 
-    // Many-to-Many
-  USER.belongsToMany(areas_interesse, { as: 'interesses', through: aluno_areasinteresse, foreignKey: "user_id", otherKey: "id_areainteresse" });
-  areas_interesse.belongsToMany(USER, { as: 'usuarios_interesses', through: aluno_areasinteresse, foreignKey: "id_areainteresse", otherKey: "user_id" });
+  USER.belongsToMany(competencias_soft_skills, {
+    as: 'competencias',
+    through: aluno_competencias,
+    foreignKey: "user_id",
+    otherKey: "id_competencia_skill"
+  });
+  competencias_soft_skills.belongsToMany(USER, {
+    as: 'usuarios_competencias',
+    through: aluno_competencias,
+    foreignKey: "id_competencia_skill",
+    otherKey: "user_id"
+  });
 
-  USER.belongsToMany(competencias_soft_skills, { as: 'competencias', through: aluno_competencias, foreignKey: "user_id", otherKey: "id_competencia_skill" });
-  competencias_soft_skills.belongsToMany(USER, { as: 'usuarios_competencias', through: aluno_competencias, foreignKey: "id_competencia_skill", otherKey: "user_id" });
+  USER.belongsToMany(cursos, {
+    as: 'cursos',
+    through: aluno_cursos,
+    foreignKey: "user_id",
+    otherKey: "id_curso"
+  });
+  cursos.belongsToMany(USER, {
+    as: 'alunos_curso',
+    through: aluno_cursos,
+    foreignKey: "id_curso",
+    otherKey: "user_id"
+  });
 
-  USER.belongsToMany(cursos, { as: 'cursos', through: aluno_cursos, foreignKey: "user_id", otherKey: "id_curso" });
-  cursos.belongsToMany(USER, { as: 'alunos_curso', through: aluno_cursos, foreignKey: "id_curso", otherKey: "user_id" });
-
-  cursos.belongsToMany(anos_curso, { as: 'anos', through: cursos_anos, foreignKey: "id_curso", otherKey: "id_anos" });
-  anos_curso.belongsToMany(cursos, { as: 'cursos_ano', through: cursos_anos, foreignKey: "id_anos", otherKey: "id_curso" });
+  cursos.belongsToMany(anos_curso, {
+    as: 'anos',
+    through: cursos_anos,
+    foreignKey: "id_curso",
+    otherKey: "id_anos"
+  });
+  anos_curso.belongsToMany(cursos, {
+    as: 'cursos_ano',
+    through: cursos_anos,
+    foreignKey: "id_anos",
+    otherKey: "id_curso"
+  });
 
   proposta.belongsToMany(competencias_soft_skills, {
     as: 'competencias',
@@ -65,7 +103,6 @@ function initModels(sequelize) {
     foreignKey: "id_proposta",
     otherKey: "id_competencia_skill"
   });
-
   competencias_soft_skills.belongsToMany(proposta, {
     as: 'propostas_softskills',
     through: proposta_competencias,
@@ -73,7 +110,7 @@ function initModels(sequelize) {
     otherKey: "id_proposta"
   });
 
-  // One-to-Many / BelongsTo
+  // ---------- One-to-Many / BelongsTo ----------
   aluno_areasinteresse.belongsTo(USER, { as: "user", foreignKey: "user_id" });
   USER.hasMany(aluno_areasinteresse, { as: "aluno_areasinteresses", foreignKey: "user_id" });
 
@@ -104,6 +141,7 @@ function initModels(sequelize) {
   cursos_anos.belongsTo(anos_curso, { as: "ano", foreignKey: "id_anos" });
   anos_curso.hasMany(cursos_anos, { as: "cursos_anos", foreignKey: "id_anos" });
 
+  // <-- Estes DOIS aliases são os usados pelos endpoints /pretty
   aluno_areasinteresse.belongsTo(areas_interesse, { as: "interesse", foreignKey: "id_areainteresse" });
   areas_interesse.hasMany(aluno_areasinteresse, { as: "aluno_areasinteresses", foreignKey: "id_areainteresse" });
 
@@ -153,7 +191,6 @@ function initModels(sequelize) {
 
   propostas_desativadas.belongsTo(USER, { as: "empresa", foreignKey: "id_empresa" });
   USER.hasMany(propostas_desativadas, { as: "propostas_desativadas", foreignKey: "id_empresa" });
-
 
   return {
     USER,

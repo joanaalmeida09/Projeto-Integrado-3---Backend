@@ -1,9 +1,9 @@
-const { aluno_areasinteresse } = require('../models');
+const { aluno_areasinteresse, areas_interesse } = require('../models');
 const { Op } = require('sequelize');
 
 const controllers = {};
 
-// Get all relationships
+// GET all
 controllers.getAllAlunoInteresse = async (req, res) => {
   try {
     const relationships = await aluno_areasinteresse.findAll();
@@ -14,21 +14,18 @@ controllers.getAllAlunoInteresse = async (req, res) => {
   }
 };
 
-// Get by ID and type (user, aluno, interesse)
+// GET by ID and type (user | interesse)
 controllers.getCurso_AlunoInteresse = async (req, res) => {
   const id = req.params.id;
   const type = req.params.type;
 
   let where = {};
-
   if (type === 'user') {
-    where = { USER_ID: id };
-  } else if (type === 'aluno') {
-    where = { ID_ALUNO: id };
+    where = { user_id: id };
   } else if (type === 'interesse') {
-    where = { ID_AREAINTERESSE: id };
+    where = { id_areainteresse: id };
   } else {
-    return res.status(400).json({ message: 'Invalid type parameter. Use "user", "aluno", or "interesse".' });
+    return res.status(400).json({ message: 'Invalid type parameter. Use "user" or "interesse".' });
   }
 
   try {
@@ -40,12 +37,16 @@ controllers.getCurso_AlunoInteresse = async (req, res) => {
   }
 };
 
-// Create a new relationship
+// CREATE
 controllers.createAlunoInteresse = async (req, res) => {
-  const { USER_ID, ID_ALUNO, ID_AREAINTERESSE } = req.body;
+  const { user_id, id_areainteresse } = req.body;
+
+  if (!user_id || !id_areainteresse) {
+    return res.status(400).json({ message: 'user_id and id_areainteresse are required.' });
+  }
 
   try {
-    const newRelationship = await aluno_areasinteresse.create({ USER_ID, ID_ALUNO, ID_AREAINTERESSE });
+    const newRelationship = await aluno_areasinteresse.create({ user_id, id_areainteresse });
     res.status(201).json(newRelationship);
   } catch (error) {
     console.error('Error creating relationship:', error);
@@ -53,27 +54,24 @@ controllers.createAlunoInteresse = async (req, res) => {
   }
 };
 
-// Update a relationship by matching one field (not ideal with composite PKs)
+// UPDATE
 controllers.updateAlunoInteresse = async (req, res) => {
   const id = req.params.id;
   const type = req.params.type;
-  const { USER_ID, ID_ALUNO, ID_AREAINTERESSE } = req.body;
+  const { user_id, id_areainteresse } = req.body;
 
   let where = {};
-
   if (type === 'user') {
-    where = { USER_ID: id };
-  } else if (type === 'aluno') {
-    where = { ID_ALUNO: id };
+    where = { user_id: id };
   } else if (type === 'interesse') {
-    where = { ID_AREAINTERESSE: id };
+    where = { id_areainteresse: id };
   } else {
-    return res.status(400).json({ message: 'Invalid type parameter. Use "user", "aluno", or "interesse".' });
+    return res.status(400).json({ message: 'Invalid type parameter. Use "user" or "interesse".' });
   }
 
   try {
     const [updatedCount] = await aluno_areasinteresse.update(
-      { USER_ID, ID_ALUNO, ID_AREAINTERESSE },
+      { user_id, id_areainteresse },
       { where }
     );
 
@@ -88,7 +86,7 @@ controllers.updateAlunoInteresse = async (req, res) => {
   }
 };
 
-// Delete by any one of the PK fields
+// DELETE (por qualquer campo)
 controllers.deleteAlunoInteresse = async (req, res) => {
   const id = req.params.id;
 
@@ -96,9 +94,8 @@ controllers.deleteAlunoInteresse = async (req, res) => {
     const deletedCount = await aluno_areasinteresse.destroy({
       where: {
         [Op.or]: [
-          { USER_ID: id },
-          { ID_ALUNO: id },
-          { ID_AREAINTERESSE: id }
+          { user_id: id },
+          { id_areainteresse: id }
         ]
       }
     });
@@ -111,6 +108,33 @@ controllers.deleteAlunoInteresse = async (req, res) => {
   } catch (error) {
     console.error('Error deleting relationship:', error);
     res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+// GET pretty -> [{ id, nome }]
+controllers.getByUserPretty = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const rows = await aluno_areasinteresse.findAll({
+      where: { user_id: userId },
+      attributes: ['user_id', 'id_areainteresse'],
+      include: [{
+        model: areas_interesse,
+        as: 'area', // ver associação abaixo
+        attributes: ['id_areainteresse', 'nome_areainteresse']
+      }]
+    });
+
+    const result = rows.map(r => ({
+      id: r.area?.id_areainteresse,
+      nome: r.area?.nome_areainteresse
+    })).filter(x => x.id);
+
+    res.json(result);
+  } catch (e) {
+    console.error('Erro ao buscar áreas (pretty):', e);
+    res.status(500).json({ message: 'Erro interno' });
   }
 };
 

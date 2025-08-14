@@ -5,10 +5,13 @@ const {
   tipocontrato,
   notificacoes
 } = require('../models');
+const { Op } = require('sequelize');
 
 const controllers = {};
 
-
+// ----------------------------------------------------
+// GET /propostas/:id
+// ----------------------------------------------------
 controllers.getPropostaById = async (req, res) => {
   try {
     const id = req.params.id;
@@ -49,17 +52,15 @@ controllers.getPropostaById = async (req, res) => {
   }
 };
 
-// ✅ GET todas as propostas
+// ----------------------------------------------------
+// GET /propostas
+// (lista públicas: is_hidden = false)
+// ----------------------------------------------------
 controllers.getAllPropostas = async (req, res) => {
   try {
     const propostas = await proposta.findAll({
-       where: { is_hidden: false },
-      include: [
-        {
-          model: competencias_soft_skills,
-          as: 'competencias'
-        }
-      ]
+      where: { is_hidden: false },
+      include: [{ model: competencias_soft_skills, as: 'competencias' }]
     });
 
     const resultado = propostas.map(p => ({
@@ -87,15 +88,58 @@ controllers.getAllPropostas = async (req, res) => {
   }
 };
 
-// ✅ Criar nova proposta
+// ----------------------------------------------------
+// NOVO: GET /propostas/filtros
+// ?departamentos=1,3&contratos=2,4&local=porto
+// (aplica is_hidden=false por padrão)
+// ----------------------------------------------------
+controllers.getPropostasFiltradas = async (req, res) => {
+  try {
+    const { departamentos: depsQuery, contratos: contratosQuery, local } = req.query;
+
+    const where = { is_hidden: false };
+
+    if (depsQuery) {
+      const ids = depsQuery.split(',').map(n => parseInt(n, 10)).filter(n => !Number.isNaN(n));
+      if (ids.length) where.id_departamento = { [Op.in]: ids };
+    }
+
+    if (contratosQuery) {
+      const ids = contratosQuery.split(',').map(n => parseInt(n, 10)).filter(n => !Number.isNaN(n));
+      if (ids.length) where.id_tipocontrato = { [Op.in]: ids };
+    }
+
+    if (local && local.trim()) {
+      where.localtrabalho = { [Op.iLike]: `%${local.trim()}%` };
+    }
+
+    const resultados = await proposta.findAll({
+      where,
+      include: [
+        { model: competencias_soft_skills, as: 'competencias' },
+        { model: departamentos, as: 'departamento' },
+        { model: tipocontrato, as: 'tipocontrato' },
+      ],
+      order: [['id_proposta', 'DESC']],
+    });
+
+    return res.status(200).json(resultados);
+  } catch (err) {
+    console.error('Erro ao filtrar propostas:', err);
+    return res.status(500).json({ message: 'Erro interno ao filtrar propostas' });
+  }
+};
+
+// ----------------------------------------------------
+// POST /propostas
+// ----------------------------------------------------
 controllers.createProposta = async (req, res) => {
-  // ⬅️ ADICIONA id_softskill ao destructuring
   const {
     user_id, use_user_id, id_tipoproposta, id_tipocontrato,
     titulo, localtrabalho, descricao, contactoentrevista,
     validada, photo_path, prazo_candidatura,
     id_departamento, email, competencias_tecnicas,
-    id_softskill, id_empresa, submetido_por // <- AQUI
+    id_softskill, id_empresa, submetido_por
   } = req.body;
 
   try {
@@ -118,7 +162,6 @@ controllers.createProposta = async (req, res) => {
       submetido_por
     });
 
-    // ✅ Associar softskill à proposta na tabela ponte
     if (id_softskill) {
       await novaProposta.setCompetencias([id_softskill]);
     }
@@ -130,7 +173,9 @@ controllers.createProposta = async (req, res) => {
   }
 };
 
-// ✅ Atualizar proposta existente
+// ----------------------------------------------------
+// PUT /propostas/:id
+// ----------------------------------------------------
 controllers.updateProposta = async (req, res) => {
   const id_proposta = req.params.id;
   const {
@@ -138,7 +183,7 @@ controllers.updateProposta = async (req, res) => {
     titulo, localtrabalho, descricao, contactoentrevista,
     validada, photo_path, prazo_candidatura,
     id_departamento, email, competencias_tecnicas,
-    id_softskill, id_empresa, submetido_por // <- AQUI
+    id_softskill, id_empresa, submetido_por
   } = req.body;
 
   try {
@@ -167,11 +212,9 @@ controllers.updateProposta = async (req, res) => {
       submetido_por
     });
 
-    // ✅ Atualizar softskill associada
     if (id_softskill) {
       await propostaExistente.setCompetencias([id_softskill]);
     }
-
 
     res.status(200).json(propostaExistente);
   } catch (error) {
@@ -180,7 +223,9 @@ controllers.updateProposta = async (req, res) => {
   }
 };
 
-// ✅ Eliminar proposta
+// ----------------------------------------------------
+// DELETE /propostas/:id
+// ----------------------------------------------------
 controllers.deleteProposta = async (req, res) => {
   const id_proposta = req.params.id;
 
@@ -199,21 +244,21 @@ controllers.deleteProposta = async (req, res) => {
   }
 };
 
+// ----------------------------------------------------
+// PUT /propostas/:id/aprovar  (se precisares)
+// ----------------------------------------------------
 const aprovarProposta = async (req, res) => {
   try {
     const { id } = req.params;
 
-    // Atualiza a proposta como validada
     const propostaAprovada = await proposta.findByPk(id);
     if (!propostaAprovada) return res.status(404).json({ message: 'Proposta não encontrada' });
 
     propostaAprovada.validada = true;
     await propostaAprovada.save();
 
-    // Obter o user_id da empresa que criou a proposta
     const userIdEmpresa = propostaAprovada.user_id;
 
-    // Criar a notificação
     await notificacoes.create({
       mensagem: 'A sua proposta foi aprovada pelo administrador.',
       user_id: userIdEmpresa,
@@ -229,7 +274,9 @@ const aprovarProposta = async (req, res) => {
   }
 };
 
-// ✅ Ocultar Proposta
+// ----------------------------------------------------
+// PUT /propostas/:id/ocultar
+// ----------------------------------------------------
 controllers.ocultarProposta = async (req, res) => {
   const { id } = req.params;
   try {
@@ -244,7 +291,9 @@ controllers.ocultarProposta = async (req, res) => {
   }
 };
 
-// ✅ Reativar Proposta
+// ----------------------------------------------------
+// PUT /propostas/:id/reativar
+// ----------------------------------------------------
 controllers.reativarProposta = async (req, res) => {
   const { id } = req.params;
   try {
@@ -259,17 +308,17 @@ controllers.reativarProposta = async (req, res) => {
   }
 };
 
-// ✅ GET todas as propostas (Admin - inclui ocultas e ativas)
+// ----------------------------------------------------
+// GET /propostas/propostas-todas  (admin)
+// ----------------------------------------------------
 controllers.getAllPropostasAdmin = async (req, res) => {
   try {
-    const propostas = await proposta.findAll(); // sem filtro is_hidden
+    const propostas = await proposta.findAll();
     res.status(200).json(propostas);
   } catch (error) {
     console.error('Erro ao buscar todas as propostas:', error);
     res.status(500).json({ message: 'Erro interno ao buscar propostas' });
   }
 };
-
-
 
 module.exports = controllers;

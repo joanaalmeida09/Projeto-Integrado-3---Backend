@@ -1,5 +1,5 @@
 const Sequelize = require('sequelize');
-module.exports = function(sequelize, DataTypes) {
+module.exports = function (sequelize, DataTypes) {
   return sequelize.define('USER', {
     user_id: {
       autoIncrement: true,
@@ -39,6 +39,17 @@ module.exports = function(sequelize, DataTypes) {
       type: DataTypes.STRING(300),
       allowNull: true
     },
+    perfil_visivel: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true
+    },
+    // novo campo: só isto foi acrescentado
+    status_aluno: {
+      type: DataTypes.ENUM('ALUNO', 'EX_ALUNO'),
+      allowNull: false,
+      defaultValue: 'ALUNO'
+    }
   }, {
     sequelize,
     tableName: 'USER',
@@ -48,22 +59,16 @@ module.exports = function(sequelize, DataTypes) {
       {
         name: "pk_user",
         unique: true,
-        fields: [
-          { name: "user_id" },
-        ]
+        fields: [{ name: "user_id" }]
       },
       {
         name: "user_pk",
         unique: true,
-        fields: [
-          { name: "user_id" },
-        ]
+        fields: [{ name: "user_id" }]
       },
       {
         name: "user_roles_fk",
-        fields: [
-          { name: "roleid" },
-        ]
+        fields: [{ name: "roleid" }]
       },
     ]
   });
