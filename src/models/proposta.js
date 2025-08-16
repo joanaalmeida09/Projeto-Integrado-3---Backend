@@ -1,5 +1,4 @@
-const Sequelize = require('sequelize');
-
+// src/models/proposta.js
 module.exports = function (sequelize, DataTypes) {
   const Proposta = sequelize.define('proposta', {
     id_proposta: {
@@ -11,34 +10,22 @@ module.exports = function (sequelize, DataTypes) {
     user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: {
-        model: 'USER',
-        key: 'user_id'
-      }
+      references: { model: 'USER', key: 'user_id' }
     },
     use_user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: {
-        model: 'USER',
-        key: 'user_id'
-      }
+      references: { model: 'USER', key: 'user_id' }
     },
     id_tipoproposta: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: {
-        model: 'tipoproposta',
-        key: 'id_tipoproposta'
-      }
+      references: { model: 'tipoproposta', key: 'id_tipoproposta' }
     },
     id_tipocontrato: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: {
-        model: 'tipocontrato',
-        key: 'id_tipocontrato'
-      }
+      references: { model: 'tipocontrato', key: 'id_tipocontrato' }
     },
     titulo: {
       type: DataTypes.STRING(255),
@@ -62,7 +49,8 @@ module.exports = function (sequelize, DataTypes) {
     },
     validada: {
       type: DataTypes.BOOLEAN,
-      allowNull: false
+      allowNull: false,
+      defaultValue: false
     },
     prazo_candidatura: {
       type: DataTypes.DATE,
@@ -83,28 +71,25 @@ module.exports = function (sequelize, DataTypes) {
     id_empresa: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: {
-        model: 'empresa',
-        key: 'id_empresa'
-      }
+      references: { model: 'empresa', key: 'id_empresa' }
     },
     is_hidden: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: false
-    },
+    }
   }, {
     sequelize,
     tableName: 'proposta',
     schema: 'public',
-    timestamps: false,
+    timestamps: false, // mantém como no teu schema
     indexes: [
-      { name: "aluno_proposta_fk", fields: [{ name: "use_user_id" }] },
-      { name: "pk_proposta", unique: true, fields: [{ name: "id_proposta" }] },
-      { name: "proposta_pk", unique: true, fields: [{ name: "id_proposta" }] },
-      { name: "proposta_tipocontrato_fk", fields: [{ name: "id_tipocontrato" }] },
-      { name: "proposta_tipoproposta_fk", fields: [{ name: "id_tipoproposta" }] },
-      { name: "validarproposta_fk", fields: [{ name: "user_id" }] }
+      { name: 'pk_proposta', unique: true, fields: [{ name: 'id_proposta' }] },
+      { name: 'proposta_pk', unique: true, fields: [{ name: 'id_proposta' }] },
+      { name: 'aluno_proposta_fk', fields: [{ name: 'use_user_id' }] },
+      { name: 'validarproposta_fk', fields: [{ name: 'user_id' }] },
+      { name: 'proposta_tipocontrato_fk', fields: [{ name: 'id_tipocontrato' }] },
+      { name: 'proposta_tipoproposta_fk', fields: [{ name: 'id_tipoproposta' }] }
     ]
   });
 

@@ -1,5 +1,4 @@
-const Sequelize = require('sequelize');
-module.exports = function(sequelize, DataTypes) {
+module.exports = function (sequelize, DataTypes) {
   return sequelize.define('notificacoes', {
     id_notificacao: {
       autoIncrement: true,
@@ -10,10 +9,7 @@ module.exports = function(sequelize, DataTypes) {
     user_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
-      references: {
-        model: 'USER',
-        key: 'user_id'
-      }
+      references: { model: 'USER', key: 'user_id' }
     },
     titulonotificacao: {
       type: DataTypes.STRING(255),
@@ -26,33 +22,26 @@ module.exports = function(sequelize, DataTypes) {
     alvo_notificacao: {
       type: DataTypes.STRING(100),
       allowNull: false
+    },
+    status: {
+      type: DataTypes.ENUM('UNREAD', 'READ'),
+      allowNull: false,
+      defaultValue: 'UNREAD'
+    },
+    lida_em: {
+      type: DataTypes.DATE,
+      allowNull: true
     }
   }, {
     sequelize,
     tableName: 'notificacoes',
     schema: 'public',
-    timestamps: false,
+    timestamps: true, // createdAt/updatedAt
     indexes: [
-      {
-        name: "criarnotificacoes_fk",
-        fields: [
-          { name: "user_id" },
-        ]
-      },
-      {
-        name: "notificacoes_pk",
-        unique: true,
-        fields: [
-          { name: "id_notificacao" },
-        ]
-      },
-      {
-        name: "pk_notificacoes",
-        unique: true,
-        fields: [
-          { name: "id_notificacao" },
-        ]
-      },
+      { name: 'criarnotificacoes_fk', fields: [{ name: 'user_id' }] },
+      { name: 'notificacoes_pk', unique: true, fields: [{ name: 'id_notificacao' }] },
+      { name: 'pk_notificacoes', unique: true, fields: [{ name: 'id_notificacao' }] },
+      { name: 'idx_notif_user_status', fields: ['user_id', 'status'] }
     ]
   });
 };
