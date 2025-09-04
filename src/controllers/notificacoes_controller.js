@@ -1,7 +1,15 @@
+// src/controllers/notificacoes_controller.js
+const { Op } = require('sequelize');
 const { notificacoes } = require('../models');
 
 const controllers = {};
 
+const posInt = (v, def) => {
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 ? n : def;
+};
+
+// ------------------------------------------------------------------
 // GET /notificacoes
 controllers.getAllNotificacoes = async (_req, res) => {
   try {
@@ -13,11 +21,12 @@ controllers.getAllNotificacoes = async (_req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // GET /notificacoes/:id
 controllers.getNotificacaoById = async (req, res) => {
   try {
     const notif = await notificacoes.findByPk(req.params.id);
-    if (!notif) return res.status(404).json({ message: 'Notificacao not found' });
+    if (!notif) return res.status(404).json({ message: 'Notificação não encontrada' });
     res.status(200).json(notif);
   } catch (error) {
     console.error('Error fetching notificacao:', error);
@@ -25,6 +34,7 @@ controllers.getNotificacaoById = async (req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // POST /notificacoes
 controllers.createNotificacao = async (req, res) => {
   const { user_id, titulonotificacao, descricao, alvo_notificacao, status } = req.body;
@@ -46,6 +56,7 @@ controllers.createNotificacao = async (req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // PUT /notificacoes/:id
 controllers.updateNotificacao = async (req, res) => {
   const { id } = req.params;
@@ -70,11 +81,12 @@ controllers.updateNotificacao = async (req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // DELETE /notificacoes/:id
 controllers.deleteNotificacao = async (req, res) => {
   try {
     const notif = await notificacoes.findByPk(req.params.id);
-    if (!notif) return res.status(404).json({ message: 'Notificacao not found' });
+    if (!notif) return res.status(404).json({ message: 'Notificação não encontrada' });
     await notif.destroy();
     res.status(204).send();
   } catch (error) {
@@ -83,13 +95,46 @@ controllers.deleteNotificacao = async (req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // GET /notificacoes/user/:user_id
+// Filtros: ?alvo=GESTOR_LOG&status=UNREAD&limit=50&offset=0&q=txt&from=2025-09-02T00:00:00.000Z
 controllers.getNotificacoesPorUser = async (req, res) => {
   try {
+    const user_id = Number(req.params.user_id);
+    const alvo = (req.query.alvo || '').trim();
+    const status = (req.query.status || '').toUpperCase().trim();
+    const q = (req.query.q || '').trim();
+    const limit = posInt(req.query.limit, 100);
+    const offset = posInt(req.query.offset, 0);
+    const fromRaw = (req.query.from || '').trim();
+
+    const where = { user_id };
+
+    if (alvo) where.alvo_notificacao = alvo;
+    if (status === 'UNREAD' || status === 'READ') where.status = status;
+
+    if (q) {
+      where[Op.or] = [
+        { titulonotificacao: { [Op.iLike]: `%${q}%` } },
+        { descricao:         { [Op.iLike]: `%${q}%` } },
+      ];
+    }
+
+    // filtro por data (>= from)
+    if (fromRaw) {
+      const d = new Date(fromRaw);
+      if (!isNaN(d.getTime())) {
+        where.createdAt = { ...(where.createdAt || {}), [Op.gte]: d };
+      }
+    }
+
     const lista = await notificacoes.findAll({
-      where: { user_id: req.params.user_id },
-      order: [['createdAt', 'DESC']]
+      where,
+      order: [['createdAt', 'DESC']],
+      limit,
+      offset,
     });
+
     res.status(200).json(lista);
   } catch (err) {
     console.error('Erro ao buscar notificações:', err);
@@ -97,10 +142,13 @@ controllers.getNotificacoesPorUser = async (req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // GET /notificacoes/user/:user_id/unread-count
 controllers.getUnreadCountByUser = async (req, res) => {
   try {
-    const total = await notificacoes.count({ where: { user_id: req.params.user_id, status: 'UNREAD' } });
+    const total = await notificacoes.count({
+      where: { user_id: req.params.user_id, status: 'UNREAD' }
+    });
     res.status(200).json({ total });
   } catch (err) {
     console.error('Erro ao contar não lidas:', err);
@@ -108,6 +156,7 @@ controllers.getUnreadCountByUser = async (req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // PATCH /notificacoes/:id/read
 controllers.markAsRead = async (req, res) => {
   try {
@@ -122,6 +171,7 @@ controllers.markAsRead = async (req, res) => {
   }
 };
 
+// ------------------------------------------------------------------
 // PATCH /notificacoes/user/:user_id/read-all
 controllers.markAllAsReadByUser = async (req, res) => {
   try {

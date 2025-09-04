@@ -7,17 +7,20 @@ const departamentos = models.departamentos;
 const tipocontrato = models.tipocontrato;
 const USER = models.USER;
 
+// Dependências que podem referenciar proposta (se existirem)
+const Favoritos = models.propostas_favoritas || null;
+const Candidaturas = models.candidaturas || models.candidatura || null;
+const PropostaSoftskill = models.proposta_softskill || null;
+
 const { Op } = require('sequelize');
+const sequelize = models.sequelize;
 
 const controllers = {};
 
-// ===== Helpers =====
+// ========= Helpers =========
 async function sendNotif({ user_id, titulo, descricao, alvo_notificacao }) {
   try {
-    if (!user_id || !titulo || !descricao || !alvo_notificacao) {
-      console.error('sendNotif: parâmetros em falta', { user_id, titulo, alvo_notificacao, descricao_len: descricao?.length });
-      return;
-    }
+    if (!user_id || !titulo || !descricao || !alvo_notificacao) return;
     await Notificacoes.create({
       user_id,
       titulonotificacao: titulo,
@@ -30,9 +33,24 @@ async function sendNotif({ user_id, titulo, descricao, alvo_notificacao }) {
   }
 }
 
+async function logGestor(user_id, descricao) {
+  try {
+    if (!user_id || !descricao) return;
+    await Notificacoes.create({
+      user_id,
+      titulonotificacao: 'Atividade do Gestor',
+      descricao,
+      alvo_notificacao: 'GESTOR_LOG',
+      status: 'UNREAD',
+    });
+  } catch (e) {
+    console.error('Falha ao registar log do gestor:', e);
+  }
+}
+
 async function getAdmins() {
   try {
-    return await USER.findAll({ where: { roleid: 4 } }); // admin
+    return await USER.findAll({ where: { roleid: 4 }, attributes: ['user_id'] });
   } catch (e) {
     console.error('Falha a ler admins:', e);
     return [];
@@ -186,18 +204,15 @@ controllers.createProposta = async (req, res) => {
 
     if (id_softskill) await novaProposta.setCompetencias([id_softskill]);
 
-    // (1) Notificar admins sobre nova submissão
+    // Notificar admins da submissão
     try {
       const admins = await getAdmins();
       const nomeProposta = novaProposta.titulo || '';
-      const nomeLocal = novaProposta.localtrabalho || '';
       for (const adm of admins) {
-        const targetId = Number(adm.user_id) || null;
-        if (!targetId) continue;
         await sendNotif({
-          user_id: targetId,
+          user_id: adm.user_id,
           titulo: 'Nova proposta para validação',
-          descricao: `Foi submetida a proposta "${nomeProposta}"${nomeLocal ? ` (${nomeLocal})` : ''} e aguarda aprovação.`,
+          descricao: `Foi submetida a proposta "${nomeProposta}" e aguarda aprovação.`,
           alvo_notificacao: 'ADMIN',
         });
       }
@@ -205,7 +220,7 @@ controllers.createProposta = async (req, res) => {
       console.error('Erro ao notificar admins na submissão:', e);
     }
 
-    // (2) Se foi criada por ADMIN ou já vem validada, notificar ALUNOS imediatamente
+    // Se já está validada ou criada por admin, notificar alunos
     try {
       let isCriadorAdmin = false;
       if (use_user_id) {
@@ -264,6 +279,20 @@ controllers.updateProposta = async (req, res) => {
 
     if (id_softskill) await p.setCompetencias([id_softskill]);
 
+    // Log do gestor e notificação admin
+    const actorId = Number(use_user_id || user_id || 0);
+    if (actorId) await logGestor(actorId, `Editou a proposta "${p.titulo}".`);
+
+    const admins = await getAdmins();
+    for (const a of admins) {
+      await sendNotif({
+        user_id: a.user_id,
+        titulo: 'Proposta atualizada',
+        descricao: `A proposta "${p.titulo}" foi editada por um gestor.`,
+        alvo_notificacao: 'ADMIN',
+      });
+    }
+
     res.status(200).json(p);
   } catch (error) {
     console.error('Erro ao atualizar proposta:', error);
@@ -273,14 +302,32 @@ controllers.updateProposta = async (req, res) => {
 
 // ========================= DELETE /propostas/:id =========================
 controllers.deleteProposta = async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ message: 'ID inválido' });
+
+  const t = await sequelize.transaction();
   try {
-    const p = await Proposta.findByPk(req.params.id);
-    if (!p) return res.status(404).json({ message: 'Proposta não encontrada' });
-    await p.destroy();
-    res.status(204).send();
+    const p = await Proposta.findByPk(id, { transaction: t });
+    if (!p) {
+      await t.rollback();
+      return res.status(404).json({ message: 'Proposta não encontrada' });
+    }
+
+    // Limpeza manual de dependências
+    if (Favoritos)         await Favoritos.destroy({ where: { id_proposta: id }, transaction: t });
+    if (Candidaturas)      await Candidaturas.destroy({ where: { id_proposta: id }, transaction: t });
+    if (PropostaSoftskill) await PropostaSoftskill.destroy({ where: { id_proposta: id }, transaction: t });
+
+    await p.destroy({ transaction: t });
+    await t.commit();
+    return res.sendStatus(204);
   } catch (error) {
-    console.error('Erro ao eliminar proposta:', error);
-    res.status(500).json({ message: 'Erro interno ao eliminar proposta' });
+    await t.rollback();
+    console.error('Erro ao eliminar proposta:',
+      error?.name,
+      error?.original?.detail || error?.parent?.detail || error?.message
+    );
+    return res.status(500).json({ message: 'Erro interno ao eliminar proposta' });
   }
 };
 
@@ -290,10 +337,8 @@ controllers.aprovarProposta = async (req, res) => {
     const p = await Proposta.findByPk(req.params.id);
     if (!p) return res.status(404).json({ message: 'Proposta não encontrada' });
 
-    // marcar como aprovada
     await p.update({ validada: true });
 
-    // notificar EMPRESA (dono da proposta)
     await sendNotif({
       user_id: Number(p.user_id) || null,
       titulo: 'Proposta aprovada',
@@ -301,7 +346,6 @@ controllers.aprovarProposta = async (req, res) => {
       alvo_notificacao: 'EMPRESA',
     });
 
-    // notificar ALUNOS
     try {
       const alunosIds = await getAlunosIds();
       if (alunosIds.length) {
@@ -333,7 +377,23 @@ controllers.ocultarProposta = async (req, res) => {
   try {
     const p = await Proposta.findByPk(req.params.id);
     if (!p) return res.status(404).json({ message: 'Proposta não encontrada' });
+
     await p.update({ is_hidden: true });
+
+    // Log + Admins
+    const actorId = Number(req.body?.use_user_id || req.body?.user_id || 0);
+    if (actorId) await logGestor(actorId, `Ocultou a proposta "${p.titulo}".`);
+
+    const admins = await getAdmins();
+    for (const a of admins) {
+      await sendNotif({
+        user_id: a.user_id,
+        titulo: 'Proposta ocultada',
+        descricao: `A proposta "${p.titulo}" foi ocultada por um gestor.`,
+        alvo_notificacao: 'ADMIN',
+      });
+    }
+
     res.status(200).json({ message: 'Proposta ocultada com sucesso' });
   } catch (err) {
     console.error('Erro ao ocultar proposta:', err);
@@ -345,7 +405,23 @@ controllers.reativarProposta = async (req, res) => {
   try {
     const p = await Proposta.findByPk(req.params.id);
     if (!p) return res.status(404).json({ message: 'Proposta não encontrada' });
+
     await p.update({ is_hidden: false });
+
+    // Log + Admins
+    const actorId = Number(req.body?.use_user_id || req.body?.user_id || 0);
+    if (actorId) await logGestor(actorId, `Reativou a proposta "${p.titulo}".`);
+
+    const admins = await getAdmins();
+    for (const a of admins) {
+      await sendNotif({
+        user_id: a.user_id,
+        titulo: 'Proposta reativada',
+        descricao: `A proposta "${p.titulo}" foi reativada por um gestor.`,
+        alvo_notificacao: 'ADMIN',
+      });
+    }
+
     res.status(200).json({ message: 'Proposta reativada com sucesso' });
   } catch (err) {
     console.error('Erro ao reativar proposta:', err);

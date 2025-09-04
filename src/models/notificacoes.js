@@ -1,3 +1,4 @@
+// src/models/notificacoes.js
 module.exports = function (sequelize, DataTypes) {
   return sequelize.define('notificacoes', {
     id_notificacao: {
@@ -20,7 +21,7 @@ module.exports = function (sequelize, DataTypes) {
       allowNull: false
     },
     alvo_notificacao: {
-      type: DataTypes.STRING(100),
+      type: DataTypes.STRING(100), // e.g. 'ADMIN', 'ALUNO', 'GESTOR_LOG'
       allowNull: false
     },
     status: {
@@ -36,12 +37,15 @@ module.exports = function (sequelize, DataTypes) {
     sequelize,
     tableName: 'notificacoes',
     schema: 'public',
-    timestamps: true, // createdAt/updatedAt
+    timestamps: true, // createdAt & updatedAt
     indexes: [
       { name: 'criarnotificacoes_fk', fields: [{ name: 'user_id' }] },
       { name: 'notificacoes_pk', unique: true, fields: [{ name: 'id_notificacao' }] },
       { name: 'pk_notificacoes', unique: true, fields: [{ name: 'id_notificacao' }] },
-      { name: 'idx_notif_user_status', fields: ['user_id', 'status'] }
+      { name: 'idx_notif_user_status', fields: ['user_id', 'status'] },
+      // índices úteis para os novos filtros
+      { name: 'idx_notif_user_alvo',   fields: ['user_id', 'alvo_notificacao'] },
+      { name: 'idx_notif_user_created', fields: ['user_id', 'createdAt'] }
     ]
   });
 };

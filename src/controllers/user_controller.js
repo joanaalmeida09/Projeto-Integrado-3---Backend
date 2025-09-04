@@ -1,4 +1,5 @@
 const { USER } = require('../models');
+const { Op, fn, col, where } = require('sequelize');
 const controllers = {};
 
 // GET todos os utilizadores
@@ -38,7 +39,7 @@ controllers.createUser = async (req, res) => {
     roleid,
     contacto,
     perfil_visivel,
-    status_aluno // <- novo no create (opcional)
+    status_aluno
   } = req.body;
 
   try {
@@ -50,7 +51,7 @@ controllers.createUser = async (req, res) => {
       roleid,
       contacto,
       ...(perfil_visivel !== undefined ? { perfil_visivel: !!perfil_visivel } : {}),
-      ...(status_aluno !== undefined ? { status_aluno } : {}) // <- apenas se vier no body
+      ...(status_aluno !== undefined ? { status_aluno } : {})
     });
 
     res.status(201).json(newUser);
@@ -71,7 +72,7 @@ controllers.updateUser = async (req, res) => {
     contacto,
     profile_pic,
     perfil_visivel,
-    status_aluno // <- novo no update (opcional)
+    status_aluno
   } = req.body;
 
   try {
@@ -87,7 +88,7 @@ controllers.updateUser = async (req, res) => {
     if (contacto !== undefined) user.contacto = contacto;
     if (profile_pic !== undefined) user.profile_pic = profile_pic;
     if (perfil_visivel !== undefined) user.perfil_visivel = !!perfil_visivel;
-    if (status_aluno !== undefined) user.status_aluno = status_aluno; // <- só isto é novo
+    if (status_aluno !== undefined) user.status_aluno = status_aluno;
 
     await user.save();
     res.status(200).json(user);
@@ -114,24 +115,28 @@ controllers.deleteUser = async (req, res) => {
   }
 };
 
-// POST login
+// POST login (case-insensitive para email + trim)
 controllers.login = async (req, res) => {
-  const email = req.body.email?.trim();
-  const password_hash = req.body.password_hash?.trim();
+  const emailIn = (req.body.email || '').trim().toLowerCase();
+  const passIn  = (req.body.password_hash || '').trim();
 
   try {
     const user = await USER.findOne({
-      where: { email, password_hash }
+      where: {
+        [Op.and]: [
+          // email: LOWER(TRIM(email)) = emailIn
+          where(fn('LOWER', fn('TRIM', col('email'))), emailIn),
+          // password: TRIM(password_hash) = passIn
+          where(fn('TRIM', col('password_hash')), passIn),
+        ]
+      }
     });
 
-    if (user) {
-      res.status(200).send(user);
-    } else {
-      res.status(404).json({ message: 'Utilizador não encontrado' });
-    }
+    if (user) return res.status(200).send(user);
+    return res.status(404).json({ message: 'Utilizador não encontrado' });
   } catch (error) {
     console.error('Erro no login:', error);
-    res.status(500).json({ message: 'Erro interno do servidor' });
+    return res.status(500).json({ message: 'Erro interno do servidor' });
   }
 };
 

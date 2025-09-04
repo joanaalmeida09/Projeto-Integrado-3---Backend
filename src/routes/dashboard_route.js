@@ -6,5 +6,4 @@ router.get('/propostas-stats', dashboardController.getPropostasStats);
 router.get('/propostas-por-empresa', dashboardController.getPropostasPorEmpresa);
 router.get('/students-count', dashboardController.getStudentsCount);
 
-
 module.exports = router;
